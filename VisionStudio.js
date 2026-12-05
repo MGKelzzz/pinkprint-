@@ -8,7 +8,16 @@ const P='#ff1493', CY='#00f5ff', PU='#a855f7', BG='#090910', WHITE='#fff7fb';
 const COLORS=[P,CY,PU,'#ffffff','#ffe600','#ff7f50','#7cff6b','#111111','#ff69b4','#ffb6c1','#e6a8ff','#c084fc','#fb7185','#f97316','#facc15','#a3e635','#34d399','#2dd4bf','#38bdf8','#818cf8','#f5f5dc','#8b5e3c','#64748b','#000000'];
 const FONTS=[{label:'Bold',value:'900'},{label:'Medium',value:'600'},{label:'Regular',value:'400'},{label:'Light',value:'300'},{label:'Italic',value:'italic'}];
 const FONT_FAMILIES=[{label:'Modern',value:'sans-serif'},{label:'Bold Sans',value:'sans-serif-black'},{label:'Medium Sans',value:'sans-serif-medium'},{label:'Thin Sans',value:'sans-serif-thin'},{label:'Light Sans',value:'sans-serif-light'},{label:'Condensed',value:'sans-serif-condensed'},{label:'Narrow Light',value:'sans-serif-condensed-light'},{label:'Small Caps',value:'sans-serif-smallcaps'},{label:'Elegant Serif',value:'serif'},{label:'Serif Mono',value:'serif-monospace'},{label:'Typewriter',value:'monospace'},{label:'Casual',value:'casual'},{label:'Cursive',value:'cursive'}];
-const STICKERS=['✦','★','☆','♡','♥','ღ','☾','☀','✿','❀','⚡','✧','➤','☁','♛','✓','∞','💎','🦋','🌷','🌸','🌺','🌼','🌻','🍒','🍓','🍋','🍉','🍑','🍇','🪩','🎀','💄','💋','👑','💍','💅','🩷','💜','✨','🌈','☮','☯','☪','✝','♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓','🕊','🪷','🧿','🪞','🧸','🐆','🪻','🌙','⭐','🌟','💫','🔥','🪽','🦢','🦩','🦚','🐚','🌴','🏝','☕','📸','🎧','🎨','🛍','💸','💼','📚','📝','🏆','🚀','🪄','🧚','🫧','🍀','🌿','🌱','💐','🎁','🪡','🧵'];
+const STICKER_GROUPS={
+ 'ALL':['✦','★','☆','♡','♥','ღ','☾','☀','✿','❀','⚡','✧','➤','☁','♛','✓','∞','💎','🦋','🌷','🌸','🌺','🌼','🌻','🍒','🍓','🍋','🍉','🍑','🍇','🪩','🎀','💄','💋','👑','💍','💅','🩷','💜','✨','🌈','☮','☯','☪','✝','♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓','🕊','🪷','🧿','🪞','🧸','🐆','🪻','🌙','⭐','🌟','💫','🔥','🪽','🦢','🦩','🦚','🐚','🌴','🏝','☕','📸','🎧','🎨','🛍','💸','💼','📚','📝','🏆','🚀','🪄','🧚','🫧','🍀','🌿','🌱','💐','🎁','🪡','🧵'],
+ 'GIRLY':['♡','♥','ღ','🎀','💄','💋','👑','💍','💅','🩷','💜','🪩','🧸','🦢','🦩','🪞','💎','🌷','🌸','🦋','🧚'],
+ 'NATURE':['✿','❀','🌷','🌸','🌺','🌼','🌻','🪷','🪻','🍀','🌿','🌱','💐','🦋','🐚','🌴','🏝','🦚','🐆'],
+ 'CELESTIAL':['☾','☀','☁','🌙','⭐','🌟','💫','✨','🌈','🪽','🪄'],
+ 'SYMBOLS':['✦','★','☆','⚡','✧','➤','✓','∞','♛','☮','☯','☪','✝','💎'],
+ 'ZODIAC':['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'],
+ 'LIFESTYLE':['☕','📸','🎧','🎨','🛍','💸','💼','📚','📝','🏆','🚀','🎁','🪡','🧵','🍒','🍓','🍋','🍉','🍑','🍇','🔥','🫧'],
+ 'SPIRITUAL':['🕊','🧿','☮','☯','☪','✝','🪷']
+};
 const uid=()=>String(Date.now())+Math.random().toString(36).slice(2,7);
 function DraggableElement({item,selected,onSelect,onMove,onCommit}) {
  const start=useRef({x:item.x||0,y:item.y||0});
@@ -30,6 +39,7 @@ export default function VisionStudio(){
  const [fontWeight,setFontWeight]=useState('900');
  const [fontFamily,setFontFamily]=useState('sans-serif');
  const [stickerSearch,setStickerSearch]=useState('');
+ const [stickerCategory,setStickerCategory]=useState('ALL');
  const [underline,setUnderline]=useState(false);
  const [textBackground,setTextBackground]=useState('transparent');
  const [shadow,setShadow]=useState(true);
@@ -73,7 +83,7 @@ export default function VisionStudio(){
   </View>
   <View style={v.panel}>
    {tool==='text'&&<><TextInput value={text} onChangeText={setText} placeholder="Write your words…" placeholderTextColor="#888" style={v.input}/><View style={v.tools}>{FONTS.map(f=>tiny(f.label,()=>{setFontWeight(f.value);if(selected)updateSelected({fontWeight:f.value})},fontWeight===f.value))}{tiny('ADD TEXT',addText,true)}</View><View style={v.tools}>{[16,22,30,40,50,60].map(n=>tiny(String(n),()=>setFontSize(n),fontSize===n))}</View><Text style={v.hint}>FONT STYLE</Text><View style={v.tools}>{FONT_FAMILIES.map(f=>tiny(f.label,()=>{setFontFamily(f.value);if(selected)updateSelected({fontFamily:f.value})},fontFamily===f.value))}</View><View style={v.tools}>{tiny('UNDERLINE',()=>{const next=!underline;setUnderline(next);if(selected)updateSelected({underline:next})},underline)}{tiny('TEXT HIGHLIGHT',()=>{const next=textBackground==='transparent'?'#5b1745':'transparent';setTextBackground(next);if(selected)updateSelected({textBackground:next})},textBackground!=='transparent')}{tiny('SHADOW',()=>{const next=!shadow;setShadow(next);if(selected)updateSelected({shadow:next})},shadow)}</View></>}
-   {tool==='stickers'&&<><TextInput value={stickerSearch} onChangeText={setStickerSearch} placeholder="Search stickers by symbol or emoji…" placeholderTextColor="#888" style={v.input}/><View style={v.stickers}>{STICKERS.filter(st=>!stickerSearch.trim()||st.toLowerCase().includes(stickerSearch.trim().toLowerCase())).map(st=>tiny(st,()=>addSticker(st)))}</View><Text style={v.hint}>{STICKERS.length} built-in stickers · Tap one to add it, then drag it around your board.</Text></>}
+   {tool==='stickers'&&<><TextInput value={stickerSearch} onChangeText={setStickerSearch} placeholder="Search emoji or browse a category…" placeholderTextColor="#888" style={v.input}/><View style={v.tools}>{Object.keys(STICKER_GROUPS).map(cat=>tiny(cat,()=>setStickerCategory(cat),stickerCategory===cat))}</View><View style={v.stickers}>{STICKER_GROUPS[stickerCategory].filter(st=>!stickerSearch.trim()||st.toLowerCase().includes(stickerSearch.trim().toLowerCase())||stickerCategory.toLowerCase().includes(stickerSearch.trim().toLowerCase())).map(st=>tiny(st,()=>addSticker(st)))}</View><Text style={v.hint}>{STICKER_GROUPS.ALL.length} built-in stickers across {Object.keys(STICKER_GROUPS).length-1} categories. Tap a sticker to add it, then drag it around your board.</Text></>}
    {(tool==='draw'||tool==='erase')&&<><Text style={v.hint}>{tool==='erase'?'Erase by painting over your strokes.':'Draw directly on the canvas with your finger.'} Brush size: {brushSize}</Text><View style={v.tools}>{[2,4,7,11].map(n=>tiny(String(n),()=>setBrushSize(n),brushSize===n))}{tiny('UNDO STROKE',undoDrawing)}</View></>}
    <View style={v.colors}>{COLORS.map(c=><Pressable key={c} onPress={()=>{setColor(c);if(selected)updateSelected({color:c})}} style={[v.swatch,{backgroundColor:c,borderColor:color===c?CY:'#555'}]}/>)}</View>
   </View>

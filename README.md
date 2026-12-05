@@ -8,7 +8,7 @@ PINKPRINT is a personal-growth and self-discovery app designed around self-direc
 
 - **Daily affirmation:** a new AI-written affirmation is generated and cached each day when the private backend is connected; an offline daily rotation is available otherwise.
 - **My Hustles:** customizable work and income areas with a dedicated AI assistant for career, tattoo practice, Neon Dahlia, freelancing, side hustles, and additional user-created areas.
-- **Vision Studio:** touch-drag positioning, expanded font families, text styling, color palette, and a larger sticker library.
+- **Vision Studio:** touch-drag positioning, 13 Android font-family choices with live previews, text styling, a 24-color palette, drawing tools, and 97 built-in stickers organized into browsable categories with keyword search.
 
 - **Home:** daily focus, mood check-in, daily reset checklist, XP/levels, and an affirmation.
 - **Blueprint:** editable self-discovery prompts and personal life areas.
@@ -20,7 +20,7 @@ PINKPRINT is a personal-growth and self-discovery app designed around self-direc
 
 ## Important scope notes
 
-- Vision Studio supports local photos, text, stickers, drawing, and touch-drag placement. Verify the new editor on physical Android devices before release.
+- Vision Studio currently uses Android's built-in typefaces; these are not custom downloadable font packs. Stickers are built-in emoji/symbols rather than external transparent PNG artwork. It supports local photos, text, stickers, drawing, and touch-drag placement. Verify the editor on physical Android devices before release.
 - Blog Studio saves drafts locally. WordPress login, media uploads, scheduling, and publishing are not connected.
 - Coach guidance is currently offline and template-based. Live AI requires deployment of the authenticated Worker and secure configuration in the app. The repository contains the client and backend implementation, but no live connection is claimed until deployment and device testing succeed.
 - Data is stored locally on the device. Uninstalling the app or clearing app storage may erase it; cloud sync and encrypted backup are not implemented.

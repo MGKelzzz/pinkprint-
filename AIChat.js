@@ -8,7 +8,7 @@ const HISTORY_KEY = 'pinkprint_ai_history_v1';
 const URL_KEY = 'pinkprint_ai_endpoint_v1';
 const TOKEN_KEY = 'pinkprint_ai_access_token_v1';
 
-export default function AIChat() {
+export default function AIChat({ context = 'Personal growth, creativity, and practical planning assistant.' }) {
   const [messages, setMessages] = useState([]);
   const [endpoint, setEndpoint] = useState('');
   const [token, setToken] = useState('');
@@ -78,7 +78,7 @@ export default function AIChat() {
       const response = await fetch(url + '/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token.trim() },
-        body: JSON.stringify({ messages: next.slice(-20).map(m => ({ role: m.role, content: m.content })) }),
+        body: JSON.stringify({ context, messages: next.slice(-20).map(m => ({ role: m.role, content: m.content })) }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'The AI service returned an error (' + response.status + ').');

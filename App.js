@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet, ScrollView, TextInput, Alert } from 
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
 import VisionStudio from './VisionStudio';
 import BlogStudio from './BlogStudio';
 import AIChat from './AIChat';
@@ -61,8 +62,8 @@ function Action({label,onPress,secondary=false}){return <Pressable accessibility
 function Empty({children}){return <Text style={s.empty}>{children}</Text>}
 export default function App(){
  const [tab,setTab]=useState('Home');
- const [dailyKey]=useState(new Date().toDateString());
- const dailyAffirmation=dailyAffirmations[(dayNumber()-1)%dailyAffirmations.length];
+ const [dailyAffirmation,setDailyAffirmation]=useState(dailyAffirmations[(dayNumber()-1)%dailyAffirmations.length]);
+ const todayKey=new Date().toDateString();
  const [section,setSection]=useState('Journal'); const [journeyFilter,setJourneyFilter]=useState('ALL');
  const [journal,setJournal]=useState(''); const [entries,setEntries]=useState([]); const [journeyEvents,setJourneyEvents]=useState([]);
  const [goal,setGoal]=useState(''); const [goals,setGoals]=useState([]);
@@ -80,6 +81,7 @@ export default function App(){
  const [draftTitle,setDraftTitle]=useState(''); const [draftBody,setDraftBody]=useState(''); const [drafts,setDrafts]=useState([]);
  const [loaded,setLoaded]=useState(false);
 
+ useEffect(()=>{(async()=>{try{const [saved,url,token]=await Promise.all([AsyncStorage.getItem('pinkprint_daily_affirmation'),AsyncStorage.getItem('pinkprint_ai_endpoint_v1'),SecureStore.getItemAsync('pinkprint_ai_access_token_v1')]);if(saved){const cached=JSON.parse(saved);if(cached.date===todayKey&&cached.text){setDailyAffirmation(cached.text);return}}if(url&&token){const response=await fetch(url.replace(/\\/$/,'')+'/daily-affirmation',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({date:todayKey})});const data=await response.json();if(response.ok&&typeof data.affirmation==='string'&&data.affirmation.trim()){setDailyAffirmation(data.affirmation.trim());await AsyncStorage.setItem('pinkprint_daily_affirmation',JSON.stringify({date:todayKey,text:data.affirmation.trim()}))}}}catch(e){console.warn('Daily affirmation generation unavailable; using today’s saved affirmation.',e)}})()},[todayKey]);
  useEffect(()=>{(async()=>{try{
   const keys=['entries','goals','focus','mood','habits','habitDate','xp','values','coachSaved','boardItems','drafts','journeyEvents','priorities','eveningReflection','morningPlan','challenge','challengeDays','vaultItems','futureSelf','theme'];
   const pairs=await AsyncStorage.multiGet(keys); const d=Object.fromEntries(pairs);

@@ -20,7 +20,7 @@ PINKPRINT is a personal-growth and self-discovery app designed around self-direc
 
 ## Important scope notes
 
-- Vision Studio includes Android's built-in typefaces plus 12 bundled Google Fonts for decorative styling. Stickers are built-in emoji/symbols rather than external transparent PNG artwork. It supports local photos, text, stickers, drawing, and touch-drag placement. Verify the editor on physical Android devices before release.
+- Vision Studio includes Android's built-in typefaces plus 12 bundled Google Fonts for decorative styling. The built-in sticker library uses emoji/symbols, and users can also import their own transparent PNG artwork from the device photo library. It supports local photos, text, stickers, drawing, and touch-drag placement. Verify the editor on physical Android devices before release.
 - Blog Studio saves drafts locally. WordPress login, media uploads, scheduling, and publishing are not connected.
 - Coach guidance is currently offline and template-based. Live AI requires deployment of the authenticated Worker and secure configuration in the app. The repository contains the client and backend implementation, but no live connection is claimed until deployment and device testing succeed.
 - Data is stored locally on the device. Uninstalling the app or clearing app storage may erase it; cloud sync and encrypted backup are not implemented.

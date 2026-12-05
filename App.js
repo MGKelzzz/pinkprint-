@@ -6,10 +6,45 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import VisionStudio from './VisionStudio';
 import BlogStudio from './BlogStudio';
 import AIChat from './AIChat';
+import Hustles from './Hustles';
 
 const P='#ff1493', CY='#00f5ff', PU='#a855f7', BK='#07070a', CD='#15151c', TX='#fff7fb', M='#a8a8b3';
-const tabs=['Home','Me','Coach','Create','Goals','Journey'];
+const tabs=['Home','Blueprint','Hustles','Coach','Create','Goals','Journey'];
 const moods=['LOW','MEH','OKAY','GOOD','GREAT'];
+const dailyAffirmations=[
+'I am allowed to build a life that feels like mine.',
+'I can begin again without being behind.',
+'My small choices are shaping a life I am proud to live.',
+'I deserve patience while I learn what works for me.',
+'I can be soft with myself and still follow through.',
+'I do not need a perfect plan to take one meaningful step.',
+'I am becoming more honest about what I want and need.',
+'I can create stability one practical choice at a time.',
+'I trust myself to learn, adjust, and keep going.',
+'My worth is not measured by my productivity.',
+'I can choose progress without punishing myself.',
+'I am allowed to make room for joy, beauty, and rest.',
+'I can do hard things one manageable step at a time.',
+'I am building confidence by keeping promises to myself.',
+'I can protect my peace and stay open to growth.',
+'I do not have to earn the right to care for myself.',
+'I can turn an idea into action, one step at a time.',
+'I am capable of creating new opportunities.',
+'I can learn from yesterday without living in it.',
+'I am worthy of relationships that include respect and honesty.',
+'I can make today meaningful without making it perfect.',
+'I am allowed to outgrow habits that no longer help me.',
+'I can be intentional with my time, energy, and money.',
+'I can trust the person I am learning to become.',
+'I bring creativity and resourcefulness to what I build.',
+'I can pause, reset, and choose my next step.',
+'I deserve a home and life that feel peaceful and welcoming.',
+'I can take myself seriously without taking every moment heavily.',
+'I am more than what I have been through.',
+'I can make choices that support the future I want.',
+'I am here, I am learning, and that is a worthy beginning.'
+];
+const dayNumber=()=>Math.floor((new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-new Date(new Date().getFullYear(),0,0))/86400000);
 const habitList=['Morning reset','Move my body','Do one thing for future me'];
 const challengeOptions=[{id:'confidence7',name:'7-Day Confidence',days:7,desc:'Practice keeping small promises to yourself.'},{id:'discipline30',name:'30-Day Self-Discipline',days:30,desc:'Build consistency with tiny repeatable actions.'},{id:'selflove7',name:'7-Day Self-Love',days:7,desc:'Practice kindness, boundaries, and care.'},{id:'declutter7',name:'7-Day Declutter',days:7,desc:'Create more calm in your space.'},{id:'money7',name:'7-Day Money Reset',days:7,desc:'Get intentional about money.'}]
 const valuePrompts=['What matters to me?','What makes me feel most like myself?','What am I ready to outgrow?','What do I want more of in my life?'];
@@ -26,6 +61,8 @@ function Action({label,onPress,secondary=false}){return <Pressable accessibility
 function Empty({children}){return <Text style={s.empty}>{children}</Text>}
 export default function App(){
  const [tab,setTab]=useState('Home');
+ const [dailyKey]=useState(new Date().toDateString());
+ const dailyAffirmation=dailyAffirmations[(dayNumber()-1)%dailyAffirmations.length];
  const [section,setSection]=useState('Journal'); const [journeyFilter,setJourneyFilter]=useState('ALL');
  const [journal,setJournal]=useState(''); const [entries,setEntries]=useState([]); const [journeyEvents,setJourneyEvents]=useState([]);
  const [goal,setGoal]=useState(''); const [goals,setGoals]=useState([]);
@@ -99,23 +136,22 @@ export default function App(){
   <View style={[s.head,{borderBottomColor:accent}]}><View pointerEvents="none" style={s.print}><Text style={s.spots}>◉　●　◎　◉{'\n'}●　◎　◉　●{'\n'}◎　◉　●　◎</Text></View><Text style={s.logo}>PINKPRINT</Text><Text style={s.tag}>YOUR LIFE • YOUR PATTERNS • YOUR BLUEPRINT</Text></View>
   <ScrollView key={tab} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
    {tab==='Home'&&<><Text style={s.hero}>YOUR DAY, YOUR WAY.</Text><Text style={s.sub}>Small choices. Real progress. No perfection required.</Text>
-    <Card title="TODAY'S FOCUS"><Field value={focus} onChangeText={setFocusSaved} placeholder="What matters most today?"/><Text style={s.dim}>{focusStatus||'Your focus is saved automatically on this device.'}</Text><Action label="SAVE FOCUS TO MY JOURNEY" onPress={saveFocus} secondary/></Card>
-    <Card title="THREE LITTLE PRIORITIES" cyan><Text style={s.dim}>Keep today realistic. One is enough if that's what you have.</Text>{priorities.map((p,i)=><Field key={i} value={p} onChangeText={v=>savePriorities(priorities.map((x,j)=>j===i?v:x))} placeholder={'Priority '+(i+1)+'…'}/>)}</Card>
+    <Card title="TODAY'S FOCUS"><Text style={s.dim}>Let today's affirmation guide your intention: {dailyAffirmation}</Text><Field value={focus} onChangeText={setFocusSaved} placeholder="What would help you live this affirmation today?"/><Text style={s.dim}>{focusStatus||'Your focus is saved automatically on this device.'}</Text><Action label="SAVE FOCUS TO MY JOURNEY" onPress={saveFocus} secondary/></Card>
+    <Card title="THREE LITTLE PRIORITIES" cyan><Text style={s.dim}>Choose small actions that bring today's affirmation into real life.</Text>{priorities.map((p,i)=><Field key={i} value={p} onChangeText={v=>savePriorities(priorities.map((x,j)=>j===i?v:x))} placeholder={'Priority '+(i+1)+'…'}/>)}</Card>
     <Card title="QUICK CHECK-IN" cyan><Text style={s.text}>How are you feeling?</Text><View style={s.chips}>{moods.map(m=><Pressable accessibilityRole="button" key={m} onPress={()=>chooseMood(m)} style={[s.chip,mood===m&&s.chipOn]}><Text style={[s.chipText,mood===m&&{color:BK}]}>{m}</Text></Pressable>)}</View></Card>
-    <Card title="DAILY RESET"><Text style={s.dim}>A gentle check-in with yourself. Choose what each step looks like today, then check it off when you've done it.</Text>{habitList.map(h=><Pressable accessibilityRole="checkbox" accessibilityState={{checked:done.includes(h)}} key={h} onPress={()=>toggleHabit(h)} style={s.line}><Text style={[s.box,done.includes(h)&&{color:CY}]}>{done.includes(h)?'◆':'◇'}</Text><Text style={[s.text,done.includes(h)&&s.done]}>{h}</Text></Pressable>)}<Text style={s.dim}>Your checklist resets each day. Your progress is saved on this device.</Text><View style={s.divider}/><Text style={[s.ct,{color:CY,marginTop:5}]}>YOUR GUIDED MORNING ROUTINE</Text><Text style={s.dim}>Make these steps yours. Short answers are perfect, and you can change them whenever you like.</Text><Text style={s.text}>1. MORNING RESET</Text><Text style={s.dim}>Get mentally ready for the day: drink water, wash up, make your bed, open the curtains, or take a few deep breaths. What will your reset look like?</Text><Field value={morningPlan.reset} onChangeText={v=>saveMorningPlan('reset',v)} placeholder="My morning reset will be…"/><Text style={s.text}>2. MOVE MY BODY</Text><Text style={s.dim}>Give your body a little movement. Stretch, walk, dance, or try gentle yoga—even five minutes counts.</Text><Field value={morningPlan.movement} onChangeText={v=>saveMorningPlan('movement',v)} placeholder="Today I'll move by…"/><Text style={s.text}>3. DO ONE THING FOR ME</Text><Text style={s.dim}>Choose something just for you. Skincare, doing your hair, reading, a favorite breakfast, a hobby, or simply relaxing. It doesn't have to be productive.</Text><Field value={morningPlan.meTime} onChangeText={v=>saveMorningPlan('meTime',v)} placeholder="One thing I'll do for myself…"/><Text style={s.dim}>Your routine plan saves automatically on this device. It is a guide, not a rulebook.</Text></Card>
-    <Card title="EVENING RESET" cyan><Text style={s.text}>What went okay today? What do you want to release before tomorrow?</Text><Field value={eveningReflection} onChangeText={setEveningReflection} placeholder="A win, a lesson, or something you're letting go of…" multiline/><Action label="CLOSE OUT MY DAY" onPress={saveEvening}/></Card>
+    <Card title="DAILY ROUTINE"><Text style={s.dim}>Shape your morning and evening around today's affirmation. Keep it flexible and make it yours.</Text>{habitList.map(h=><Pressable accessibilityRole="checkbox" accessibilityState={{checked:done.includes(h)}} key={h} onPress={()=>toggleHabit(h)} style={s.line}><Text style={[s.box,done.includes(h)&&{color:CY}]}>{done.includes(h)?'◆':'◇'}</Text><Text style={[s.text,done.includes(h)&&s.done]}>{h}</Text></Pressable>)}<Text style={s.dim}>Your checklist resets each day. Your progress is saved on this device.</Text><View style={s.divider}/><Text style={[s.ct,{color:CY,marginTop:5}]}>MORNING ROUTINE</Text><Text style={s.dim}>Make these steps yours. Short answers are perfect, and you can change them whenever you like.</Text><Text style={s.text}>1. MORNING RESET</Text><Text style={s.dim}>Choose one gentle action that helps you practice today's affirmation: drink water, wash up, make your bed, open the curtains, or take a few deep breaths.</Text><Field value={morningPlan.reset} onChangeText={v=>saveMorningPlan('reset',v)} placeholder="My affirmation-led morning intention…"/><Text style={s.text}>2. MOVE MY BODY</Text><Text style={s.dim}>Choose movement that supports the energy you want today. Stretch, walk, dance, or try gentle yoga—even five minutes counts.</Text><Field value={morningPlan.movement} onChangeText={v=>saveMorningPlan('movement',v)} placeholder="Today I'll move by…"/><Text style={s.text}>3. DO ONE THING FOR ME</Text><Text style={s.dim}>Choose one act of care that reinforces today's affirmation. Skincare, doing your hair, reading, a favorite breakfast, a hobby, or simply relaxing.</Text><Field value={morningPlan.meTime} onChangeText={v=>saveMorningPlan('meTime',v)} placeholder="One thing I'll do for myself…"/><Text style={s.dim}>Your routine plan saves automatically on this device. It is a guide, not a rulebook.</Text></Card>
+    <View style={s.divider}/><Text style={[s.ct,{color:CY,marginTop:5}]}>EVENING ROUTINE</Text><Text style={s.dim}>Close the day by noticing where today's affirmation showed up, without judging yourself.</Text><Text style={s.text}>What felt aligned with today's affirmation? What would you like to carry into tomorrow?</Text><Field value={eveningReflection} onChangeText={setEveningReflection} placeholder="A win, a lesson, or something you're letting go of…" multiline/><Action label="SAVE EVENING REFLECTION" onPress={saveEvening}/>
     {challenge&&<Card title={'YOUR CHALLENGE · '+challenge.name}><Text style={s.text}>{challenge.desc}</Text><Text style={s.num}>{challengeDays.length} / {challenge.days} days</Text><View style={s.progressTrack}><View style={[s.progressFill,{width:(challengeDays.length/challenge.days*100)+'%'}]}/></View><Action label="MARK TODAY COMPLETE  +5 XP" onPress={completeChallengeDay}/></Card>}
-    <View style={s.chips}><Pressable style={s.chip} onPress={()=>setTab('Goals')}><Text style={s.chipText}>OPEN CHALLENGES</Text></Pressable><Pressable style={s.chip} onPress={()=>setTab('Create')}><Text style={s.chipText}>OPEN VISION BOARD</Text></Pressable><Pressable style={s.chip} onPress={()=>setTab('Journey')}><Text style={s.chipText}>VIEW MY JOURNEY</Text></Pressable></View>
-    <View style={s.row}><View style={s.stat}><Text style={s.num}>{xp}</Text><Text style={s.dim}>XP • LEVEL {level}</Text></View><View style={s.stat}><Text style={[s.num,{color:CY}]}>{completedGoals}</Text><Text style={s.dim}>GOALS DONE</Text></View></View>
-    <Card title="TODAY'S AFFIRMATION"><Text style={s.quote}>“I can build my life one honest choice at a time.”</Text></Card>
+    <View style={s.row}><View style={s.stat}><Text style={[s.num,{color:CY}]}>{completedGoals}</Text><Text style={s.dim}>GOALS COMPLETED</Text></View><View style={s.stat}><Text style={s.num}>{goals.length}</Text><Text style={s.dim}>TOTAL GOALS</Text></View></View>
    </>}
-   {tab==='Me'&&<><Text style={s.hero}>MY BLUEPRINT</Text><Text style={s.sub}>You're the author. This is a space to discover, not define, you.</Text>
+   {tab==='Blueprint'&&<><Text style={s.hero}>MY BLUEPRINT</Text><Text style={s.sub}>You're the author. This is a space to discover, not define, you.</Text>
     {valuePrompts.map((p,i)=>{const k=['matters','myself','outgrow','more'][i];return <Card key={k} title={p.toUpperCase()}><Field value={values[k]} onChangeText={v=>saveValues({...values,[k]:v})} placeholder="Write what feels true for you…" multiline/></Card>})}
     <Action label="SAVE MY BLUEPRINT TO MY JOURNEY" onPress={saveMeToJourney}/>
     <Card title="LETTER TO MY FUTURE SELF" cyan><Text style={s.dim}>Write to the version of you you're becoming.</Text><Field value={futureSelf} onChangeText={setFutureSelf} placeholder="Dear future me…" multiline/><Action label="SAVE LETTER TO MY JOURNEY" onPress={saveFutureSelf}/></Card>
     <Card title="MAKE PINKPRINT YOURS"><Text style={s.dim}>Choose your accent mood.</Text><View style={s.chips}>{[{id:'pink',label:'PINK',color:P},{id:'cyan',label:'CYAN',color:CY},{id:'purple',label:'PURPLE',color:PU}].map(t=><Pressable key={t.id} onPress={()=>setAppTheme(t.id)} style={[s.chip,{borderColor:t.color},theme===t.id&&{backgroundColor:t.color}]}><Text style={[s.chipText,theme===t.id&&{color:BK}]}>{t.label}</Text></Pressable>)}</View></Card>
-    <Card title="LIFE AREAS" cyan><Text style={s.text}>Self • Style • Relationships • Home • Money • Career • Creativity • Fun</Text><Text style={s.dim}>You get to decide what each area means to you.</Text></Card>
+    <Card title="LIFE AREAS" cyan><Text style={s.text}>Your life areas are ready to become editable spaces for notes, intentions, and goals.</Text></Card>
    </>}
+   {tab==='Hustles'&&<><Text style={s.hero}>MY HUSTLES</Text><Text style={s.sub}>Your money-making headquarters: ideas, work, businesses, skills, and income plans.</Text><Hustles/></>}
    {tab==='Coach'&&<><Text style={s.hero}>YOUR POCKET COACH</Text><Text style={s.sub}>A real AI thinking partner for reflection, planning, self-discovery, and creativity. Connect your private AI service in settings to start chatting.</Text>
     <AIChat/>
     <Card title="OFFLINE REFLECTION" cyan><Text style={s.dim}>Want to write without AI? Your original guided reflection tools still work offline.</Text><View style={s.chips}>{coachModes.map(m=><Pressable key={m.id} onPress={()=>setCoachMode(m.id)} style={[s.chip,coachMode===m.id&&s.chipOn]}><Text style={[s.chipText,coachMode===m.id&&{color:BK}]}>{m.label.toUpperCase()}</Text></Pressable>)}</View><Text style={s.text}>{mode.intro}</Text><Field value={coachNote} onChangeText={setCoachNote} placeholder="Write your thoughts or next step…" multiline/><Action label="SAVE REFLECTION  +5 XP" onPress={saveCoach}/></Card>

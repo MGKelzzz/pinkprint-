@@ -6,6 +6,10 @@ PINKPRINT is a personal-growth and self-discovery app designed around self-direc
 
 ## Current app features
 
+- **Daily affirmation:** a new AI-written affirmation is generated and cached each day when the private backend is connected; an offline daily rotation is available otherwise.
+- **My Hustles:** customizable work and income areas with a dedicated AI assistant for career, tattoo practice, Neon Dahlia, freelancing, side hustles, and additional user-created areas.
+- **Vision Studio:** touch-drag positioning, expanded font families, text styling, color palette, and a larger sticker library.
+
 - **Home:** daily focus, mood check-in, daily reset checklist, XP/levels, and an affirmation.
 - **Me:** editable self-discovery prompts for values, identity, what you're ready to outgrow, and what you want more of.
 - **Coach:** guided offline reflection prompts for thinking clearly, planning a next step, confidence, and getting unstuck. This is a local reflection tool, not a connected AI service or therapist.
@@ -16,9 +20,9 @@ PINKPRINT is a personal-growth and self-discovery app designed around self-direc
 
 ## Important scope notes
 
-- The vision board currently stores text and intentions; it does not yet support photo uploads, drag-and-drop collage editing, or stickers.
+- Vision Studio supports local photos, text, stickers, drawing, and touch-drag placement. Verify the new editor on physical Android devices before release.
 - Blog Studio saves drafts locally. WordPress login, media uploads, scheduling, and publishing are not connected.
-- Coach guidance is currently offline and template-based. There is no live AI model connection.
+- Coach guidance is currently offline and template-based. Live AI requires deployment of the authenticated Worker and secure configuration in the app. The repository contains the client and backend implementation, but no live connection is claimed until deployment and device testing succeed.
 - Data is stored locally on the device. Uninstalling the app or clearing app storage may erase it; cloud sync and encrypted backup are not implemented.
 - This repository is source code, not proof that a new APK has successfully built. A build must complete successfully before an APK can be called ready.
 

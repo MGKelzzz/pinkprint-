@@ -5,10 +5,17 @@ import Svg, { Path } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const P='#ff1493', CY='#00f5ff', PU='#a855f7', BG='#090910', WHITE='#fff7fb';
-const COLORS=[P,CY,PU,'#ffffff','#ffe600','#ff7f50','#7cff6b','#111111'];
-const FONTS=[{label:'Bold',value:'900'},{label:'Elegant',value:'500'},{label:'Soft',value:'300'},{label:'Italic',value:'italic'}];
+const COLORS=[P,CY,PU,'#ffffff','#ffe600','#ff7f50','#7cff6b','#111111','#ff69b4','#ffb6c1','#e6a8ff','#c084fc','#fb7185','#f97316','#facc15','#a3e635','#34d399','#2dd4bf','#38bdf8','#818cf8','#f5f5dc','#8b5e3c','#64748b','#000000'];
+const FONTS=[{label:'Bold',value:'900'},{label:'Medium',value:'600'},{label:'Regular',value:'400'},{label:'Light',value:'300'},{label:'Italic',value:'italic'}];
+const FONT_FAMILIES=[{label:'Modern',value:'sans-serif'},{label:'Clean',value:'sans-serif-light'},{label:'Condensed',value:'sans-serif-condensed'},{label:'Elegant',value:'serif'},{label:'Typewriter',value:'monospace'},{label:'Casual',value:'casual'},{label:'Cursive',value:'cursive'}];
+const STICKERS=['✦','★','☆','♡','♥','ღ','☾','☀','✿','❀','⚡','✧','➤','☁','♛','✓','∞','💎','🦋','🌷','🌸','🌺','🌼','🌻','🍒','🍓','🍋','🍉','🍑','🍇','🪩','🎀','💄','💋','👑','💍','💅','🩷','💜','✨','🌈','☮','☯','☪','✝','♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓','🕊','🪷','🧿','🪞','🧸','🐆','🪻','🌙','⭐','🌟','💫','🔥','🪽','🦢','🦩','🦚','🐚','🌴','🏝','☕','📸','🎧','🎨','🛍','💸','💼','📚','📝','🏆','🚀','🪄','🧚','🫧','🍀','🌿','🌱','💐','🎁','🪡','🧵'];
 const STICKERS=['✦','★','♡','☾','☀','✿','⚡','✧','➤','☁','♛','✓','∞','💎','🦋','🌷'];
 const uid=()=>String(Date.now())+Math.random().toString(36).slice(2,7);
+function DraggableElement({item,selected,onSelect,onMove,onCommit}) {
+ const start=useRef({x:item.x||0,y:item.y||0});
+ const responder=useRef(PanResponder.create({onStartShouldSetPanResponder:()=>true,onMoveShouldSetPanResponder:(_,g)=>Math.abs(g.dx)>2||Math.abs(g.dy)>2,onPanResponderGrant:()=>{start.current={x:item.x||0,y:item.y||0};onSelect(item.id)},onPanResponderMove:(_,g)=>onMove(item.id,Math.max(0,Math.min(90,start.current.x+g.dx/3.2)),Math.max(0,Math.min(90,start.current.y+g.dy/4.8))),onPanResponderRelease:()=>onCommit()})).current;
+ return <Pressable {...responder.panHandlers} onPress={()=>onSelect(item.id)} style={[v.element,{left:item.x+'%',top:item.y+'%',borderColor:selected?CY:'transparent',transform:[{rotate:(item.rotation||0)+'deg'}]}]}>{item.type==='image'?<Image source={{uri:item.uri}} resizeMode='cover' style={{width:item.width||130,height:item.height||130,borderRadius:10}}/>:<Text style={{color:item.color||P,fontSize:item.fontSize||22,fontWeight:item.fontWeight==='italic'?'500':(item.fontWeight||'900'),fontStyle:item.fontWeight==='italic'?'italic':'normal',fontFamily:item.fontFamily||'sans-serif',textDecorationLine:item.underline?'underline':'none',letterSpacing:item.letterSpacing||0,backgroundColor:item.textBackground||'transparent',padding:item.textBackground?5:0,textShadowColor:item.shadow?'#000':'transparent',textShadowRadius:item.shadow?5:0}}>{item.text}</Text>}</Pressable>;
+}
 export default function VisionStudio(){
  const [title,setTitle]=useState('My next chapter');
  const [boardId,setBoardId]=useState('current');
@@ -22,6 +29,10 @@ export default function VisionStudio(){
  const [color,setColor]=useState(P);
  const [fontSize,setFontSize]=useState(22);
  const [fontWeight,setFontWeight]=useState('900');
+ const [fontFamily,setFontFamily]=useState('sans-serif');
+ const [underline,setUnderline]=useState(false);
+ const [textBackground,setTextBackground]=useState('transparent');
+ const [shadow,setShadow]=useState(true);
  const [brushSize,setBrushSize]=useState(4);
  const [bg,setBg]=useState('#211027');
  const [drawings,setDrawings]=useState([]);
@@ -34,10 +45,12 @@ export default function VisionStudio(){
  const bgRef=useRef(bg);bgRef.current=bg;
  useEffect(()=>{(async()=>{try{const raw=await AsyncStorage.getItem('pinkprintVisionStudio');if(raw){const data=JSON.parse(raw);setBoards(data.boards||[]);if(data.current){setBoardId(data.current.id||'current');setTitle(data.current.title||'My next chapter');setElements(data.current.elements||[]);setDrawings(data.current.drawings||[]);setBg(data.current.bg||'#211027')}}}catch{}})()},[]);
  const persist=async(nextElements=elements,nextDrawings=drawings,nextTitle=title,nextBg=bg,nextBoards=boards,nextId=boardId)=>{const current={id:nextId,title:nextTitle,elements:nextElements,drawings:nextDrawings,bg:nextBg,updatedAt:new Date().toISOString()};const nextBoardList=[current,...nextBoards.filter(b=>b.id!==nextId)].slice(0,30);setBoards(nextBoardList);try{await AsyncStorage.setItem('pinkprintVisionStudio',JSON.stringify({boards:nextBoardList,current}))}catch{Alert.alert('Save issue','Could not save your board. Check your device storage.')}};
- const addText=()=>{if(!text.trim())return;const item={id:uid(),type:'text',text:text.trim(),x:24,y:32,color,fontSize,fontWeight};const next=[...elements,item];setElements(next);setSelected(item.id);persist(next)};
+ const addText=()=>{if(!text.trim())return;const item={id:uid(),type:'text',text:text.trim(),x:24,y:32,color,fontSize,fontWeight,fontFamily,underline,textBackground,shadow};const next=[...elements,item];setElements(next);setSelected(item.id);persist(next)};
  const addSticker=(sticker)=>{const item={id:uid(),type:'sticker',text:sticker,x:35+Math.random()*70,y:35+Math.random()*80,color,fontSize:38};const next=[...elements,item];setElements(next);setSelected(item.id);persist(next)};
  const addPhoto=async()=>{const permission=await ImagePicker.requestMediaLibraryPermissionsAsync();if(!permission.granted){Alert.alert('Photo permission needed','Allow photo-library access to add pictures to your vision board.');return}const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:true,quality:.85});if(result.canceled||!result.assets?.[0]?.uri)return;const item={id:uid(),type:'image',uri:result.assets[0].uri,x:18,y:35,width:130,height:130};const next=[...elements,item];setElements(next);setSelected(item.id);persist(next)};
  const updateSelected=(patch)=>{const next=elements.map(e=>e.id===selected?{...e,...patch}:e);setElements(next);persist(next)};
+ const moveElement=(id,x,y)=>setElements(current=>current.map(e=>e.id===id?{...e,x,y}:e));
+ const commitElementMove=()=>persist(elementsRef.current,drawingsRef.current,titleRef.current,bgRef.current);
  const moveSelected=(dx,dy)=>{const e=elements.find(x=>x.id===selected);if(e)updateSelected({x:Math.max(0,Math.min(78,(e.x||0)+dx)),y:Math.max(0,Math.min(85,(e.y||0)+dy))})};
  const deleteSelected=()=>{const next=elements.filter(e=>e.id!==selected);setElements(next);setSelected(null);persist(next)};
  const clearBoard=()=>Alert.alert('Clear this board?','This removes its photos, text, stickers, and drawings.',[{text:'Cancel',style:'cancel'},{text:'Clear',style:'destructive',onPress:()=>{setElements([]);setDrawings([]);setSelected(null);persist([],[])}}]);
@@ -59,7 +72,7 @@ export default function VisionStudio(){
    <View style={v.tools}>{tiny('ADD PHOTO',addPhoto)}{tiny('ADD TEXT',()=>setTool('text'),tool==='text')}{tiny('STICKERS',()=>setTool('stickers'),tool==='stickers')}{mode==='advanced'&&tiny('DRAW',()=>setTool('draw'),tool==='draw')}{mode==='advanced'&&tiny('ERASER',()=>setTool('erase'),tool==='erase')}</View>
   </View>
   <View style={v.panel}>
-   {tool==='text'&&<><TextInput value={text} onChangeText={setText} placeholder="Write your words…" placeholderTextColor="#888" style={v.input}/><View style={v.tools}>{FONTS.map(f=>tiny(f.label,()=>setFontWeight(f.value),fontWeight===f.value))}{tiny('ADD TEXT',addText,true)}</View><View style={v.tools}>{[16,22,30,40].map(n=>tiny(String(n),()=>setFontSize(n),fontSize===n))}</View></>}
+   {tool==='text'&&<><TextInput value={text} onChangeText={setText} placeholder="Write your words…" placeholderTextColor="#888" style={v.input}/><View style={v.tools}>{FONTS.map(f=>tiny(f.label,()=>setFontWeight(f.value),fontWeight===f.value))}{tiny('ADD TEXT',addText,true)}</View><View style={v.tools}>{[16,22,30,40,50,60].map(n=>tiny(String(n),()=>setFontSize(n),fontSize===n))}</View><Text style={v.hint}>FONT STYLE</Text><View style={v.tools}>{FONT_FAMILIES.map(f=>tiny(f.label,()=>setFontFamily(f.value),fontFamily===f.value))}</View><View style={v.tools}>{tiny('UNDERLINE',()=>setUnderline(v=>!v),underline)}{tiny('TEXT HIGHLIGHT',()=>setTextBackground(v=>v==='transparent'?'#5b1745':'transparent'),textBackground!=='transparent')}{tiny('SHADOW',()=>setShadow(v=>!v),shadow)}</View></>}
    {tool==='stickers'&&<View style={v.stickers}>{STICKERS.map(st=>tiny(st,()=>addSticker(st)))}</View>}
    {(tool==='draw'||tool==='erase')&&<><Text style={v.hint}>{tool==='erase'?'Erase by painting over your strokes.':'Draw directly on the canvas with your finger.'} Brush size: {brushSize}</Text><View style={v.tools}>{[2,4,7,11].map(n=>tiny(String(n),()=>setBrushSize(n),brushSize===n))}{tiny('UNDO STROKE',undoDrawing)}</View></>}
    <View style={v.colors}>{COLORS.map(c=><Pressable key={c} onPress={()=>setColor(c)} style={[v.swatch,{backgroundColor:c,borderColor:color===c?CY:'#555'}]}/>)}</View>
@@ -69,9 +82,7 @@ export default function VisionStudio(){
    <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 320 480" preserveAspectRatio="none">
     {drawings.map(d=><Path key={d.id} d={d.d} stroke={d.color} strokeWidth={d.width} fill="none" strokeLinecap="round" strokeLinejoin="round"/>)}{currentPath?<Path d={currentPath} stroke={tool==='erase'?bg:color} strokeWidth={tool==='erase'?brushSize*4:brushSize} fill="none" strokeLinecap="round"/>:null}
    </Svg>
-   {elements.map(e=><Pressable key={e.id} onPress={()=>setSelected(e.id)} style={[v.element,{left:e.x+'%',top:e.y+'%',borderColor:selected===e.id?CY:'transparent',transform:[{rotate:(e.rotation||0)+'deg'}]}]}>
-    {e.type==='image'?<Image source={{uri:e.uri}} resizeMode="cover" style={{width:e.width||130,height:e.height||130,borderRadius:10}}/>:<Text style={{color:e.color||P,fontSize:e.fontSize||22,fontWeight:e.fontWeight==='italic'?'500':(e.fontWeight||'900'),fontStyle:e.fontWeight==='italic'?'italic':'normal',textShadowColor:'#000',textShadowRadius:3}}>{e.text}</Text>}
-   </Pressable>)}
+   {elements.map(e=><DraggableElement key={e.id} item={e} selected={selected===e.id} onSelect={setSelected} onMove={moveElement} onCommit={commitElementMove}/>)}
    {elements.length===0&&drawings.length===0&&<Text pointerEvents="none" style={v.canvasPlaceholder}>YOUR DREAMS LOOK GOOD ON YOU.{"\n"}Add photos, words, stickers & sketches.</Text>}
   </View>
   {selected&&<View style={v.panel}><Text style={v.hint}>SELECTED LAYER · Adjust its position, size, angle, and stacking order.</Text><View style={v.tools}>{tiny('←',()=>moveSelected(-5,0))}{tiny('→',()=>moveSelected(5,0))}{tiny('↑',()=>moveSelected(0,-5))}{tiny('↓',()=>moveSelected(0,5))}{tiny('BIGGER',()=>updateSelected({fontSize:Math.min(60,(elements.find(e=>e.id===selected)?.fontSize||22)+4),width:Math.min(240,(elements.find(e=>e.id===selected)?.width||130)+15),height:Math.min(240,(elements.find(e=>e.id===selected)?.height||130)+15)}))}{tiny('SMALLER',()=>updateSelected({fontSize:Math.max(10,(elements.find(e=>e.id===selected)?.fontSize||22)-4),width:Math.max(50,(elements.find(e=>e.id===selected)?.width||130)-15),height:Math.max(50,(elements.find(e=>e.id===selected)?.height||130)-15)}))}</View><View style={v.tools}>{tiny('ROTATE',rotateSelected)}{tiny('DUPLICATE',duplicateSelected)}{tiny('SEND BACK',()=>moveLayer(-1))}{tiny('BRING FRONT',()=>moveLayer(1))}{tiny('DELETE',deleteSelected)}</View></View>}

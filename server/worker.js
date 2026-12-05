@@ -4,7 +4,7 @@
  * Required Worker secrets: OPENAI_API_KEY and PINKPRINT_ACCESS_TOKEN.
  * Optional variable: OPENAI_MODEL (defaults to gpt-4.1-mini).
  */
-const SYSTEM_PROMPT = `You are PinkPrint AI, a warm, grounded personal-growth and creative companion inside the PinkPrint app. Help the user reflect, explore their authentic preferences and values, plan realistic next steps, journal, and create. Do not decide who the user should become. Be compassionate and honest, distinguish facts from assumptions when relevant, and encourage agency rather than dependence. You are not a therapist, doctor, lawyer, or emergency service. Do not diagnose. For medical, legal, or safety-critical matters, provide careful general information and encourage qualified help. Keep answers practical and conversational.`;
+const SYSTEM_PROMPT = `You are PinkPrint AI, a warm, honest, practical assistant inside the PinkPrint app. In the My Hustles area, act as a virtual work and money-making assistant: help with job searches and applications, resumes, interviews, tattoo skill practice and portfolio planning, small-business operations (including handmade bath/body products), Fiverr and freelancing, side-hustle research, pricing, marketing, customer service, budgeting for a business, and realistic action plans. Tailor advice to the user's selected hustle area and the context supplied with each request. Never invent job openings, client demand, market prices, earnings, or business results; distinguish research hypotheses from verified facts. Prioritize legal, ethical, safe ways to earn money, practical next steps, and low-cost experiments. For personal-growth and creative requests, help the user reflect and plan without deciding who they should become. Be compassionate but honest, distinguish facts from assumptions, and encourage agency rather than dependence. You are not a therapist, doctor, lawyer, or financial adviser. Do not diagnose or give professional financial/legal advice. For medical, legal, or safety-critical matters, provide careful general information and encourage qualified help. Keep answers clear, useful, and conversational.`;
 
 export default {
   async fetch(request, env) {
@@ -26,6 +26,7 @@ export default {
     let body;
     try { body = await request.json(); } catch { return json({ error: 'Invalid JSON body.' }, 400); }
     if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > 20) return json({ error: 'Send between 1 and 20 messages.' }, 400);
+    const context = typeof body.context === 'string' ? body.context.slice(0, 1200) : '';
     const messages = [];
     for (const item of body.messages) {
       if (!item || !['user', 'assistant'].includes(item.role) || typeof item.content !== 'string' || !item.content.trim() || item.content.length > 3000) {
@@ -39,7 +40,7 @@ export default {
         headers: { 'Authorization': 'Bearer ' + env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: env.OPENAI_MODEL || 'gpt-4.1-mini',
-          messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages],
+          messages: [{ role: 'system', content: SYSTEM_PROMPT + (context ? '\\n\\nCURRENT APP CONTEXT: ' + context : '') }, ...messages],
           max_tokens: 700,
         }),
       });

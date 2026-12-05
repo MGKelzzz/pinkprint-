@@ -8,7 +8,7 @@ PINKPRINT is a personal-growth and self-discovery app designed around self-direc
 
 - **Daily affirmation:** a new AI-written affirmation is generated and cached each day when the private backend is connected; an offline daily rotation is available otherwise.
 - **My Hustles:** customizable work and income areas with a dedicated AI assistant for career, tattoo practice, Neon Dahlia, freelancing, side hustles, and additional user-created areas.
-- **Vision Studio:** touch-drag positioning, 25 font-family choices (13 Android built-ins plus 12 bundled Google Fonts) with live previews, text styling, a 24-color palette, drawing tools, and 97 built-in stickers organized into browsable categories with keyword search.
+- **Vision Studio:** touch-drag positioning, 25 font-family choices (13 Android built-ins plus 12 bundled Google Fonts) with live previews and font search, text styling, a 24-color palette, drawing tools, and 97 built-in stickers organized into browsable categories with keyword search.
 
 - **Home:** daily focus, mood check-in, daily reset checklist, XP/levels, and an affirmation.
 - **Blueprint:** editable self-discovery prompts and personal life areas.

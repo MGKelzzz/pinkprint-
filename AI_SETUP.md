@@ -22,11 +22,11 @@ npx wrangler deploy
 Configure the app
 -----------------
 
-In PinkPrint, open **Coach → gear** and paste:
+In PinkPrint, open **My Hustles → Hustle AI Assistant → gear** (or **Coach → gear**) and paste:
 - Your deployed HTTPS Worker URL
 - The same `PINKPRINT_ACCESS_TOKEN`
 
-The app stores the endpoint locally and stores the access token using Android SecureStore. The Worker checks the token before forwarding messages to OpenAI. The backend does not save chat messages; requests are forwarded to the AI provider. Chat history is saved on the phone.
+The app stores the endpoint locally and stores the access token using Android SecureStore. The Worker checks the token before forwarding messages to OpenAI. The same secure connection powers the Hustles assistant and generates a fresh daily affirmation at `/daily-affirmation`. The app caches one affirmation per local calendar day. The backend does not save chat messages; requests are forwarded to the AI provider. Chat history is saved on the phone.
 
 ## Important privacy and cost notes
 

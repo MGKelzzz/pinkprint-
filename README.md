@@ -11,9 +11,9 @@ PINKPRINT is a personal-growth and self-discovery app designed around self-direc
 - **Vision Studio:** touch-drag positioning, expanded font families, text styling, color palette, and a larger sticker library.
 
 - **Home:** daily focus, mood check-in, daily reset checklist, XP/levels, and an affirmation.
-- **Me:** editable self-discovery prompts for values, identity, what you're ready to outgrow, and what you want more of.
+- **Blueprint:** editable self-discovery prompts and personal life areas.
 - **Coach:** guided offline reflection prompts for thinking clearly, planning a next step, confidence, and getting unstuck. This is a local reflection tool, not a connected AI service or therapist.
-- **Create Studio:** private journal entries, a text-based vision board, and locally saved blog drafts.
+- **Create Studio:** private journal entries, a touch-editable photo-and-sticker vision board, and locally saved blog drafts.
 - **Goals:** add, complete, and delete goals; completion earns XP.
 - **Journey:** a timeline assembled from journal entries, completed goals, saved reflections, and vision-board items.
 - **Local persistence:** personal content is saved on the device with AsyncStorage. No account or paid service is required for these core features.

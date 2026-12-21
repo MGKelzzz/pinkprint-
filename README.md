@@ -1,44 +1,28 @@
-# PINKPRINT 🩷🐆
+# PINKPRINT 🩷
 
-**Your life. Your patterns. Your blueprint.**
+Your personal blueprint: a private, customizable personal-growth and creative studio.
 
-PINKPRINT is a personal-growth and self-discovery app designed around self-directed change—not a personality makeover. Its visual direction is hot pink and black with a cheetah-print pattern, neon accents, and a bold Y2K feel. The print is a pattern, not a cheetah illustration.
+## Version 0.3.1
+- Settings gear in the main header; AI connection, profile, appearance, daily controls, privacy.
+- Private on-device profile with display name, username preview, photo, bio, interests and goals. This is not a registered account yet.
+- Custom accent, main text and solid background colors with a color wheel, hex input, and brightness control; photo background; compact/comfortable layout; optional patterned header.
+- AI backend URL prefilled; securely save and test the private access token without an OpenAI call.
+- Daily affirmation/theme with focus, priorities, morning movement/self-care and evening suggestions. Once-per-day AI generation when connected and enabled; offline date-based fallbacks. Existing user entries are preserved.
+- Home and My Journey, private journal, personal blueprint, goals and reversible challenge-day checklists; XP/levels hidden by default.
+- Hustle workspace with custom sections, goals/notes, Journey saving and optional AI Coach planning drafts.
+- Vision Studio: collage/photos, drag and positioning, text editing, native font styles, stickers, shapes, expanded color palette and custom hex, finger drawing, brush widths, undo/redo strokes, layer controls and private boards. Eraser paints over drawing strokes. Android font availability depends on device.
+- Blog Studio retains local drafts and the existing optional WordPress integration.
 
-## Current app features
+## Run and build
+Install compatible Node.js (20.19+), run `npm install`, then `npx expo start`.
+Run core tests with `node --test tests/core.test.cjs` and check the Android JavaScript bundle with
+`npx expo export --platform android`. The GitHub Android APK workflow builds release APKs on main.
+The Android application ID remains com.mgkelzzz.pinkprint. Do not uninstall just to upgrade: the existing
+data is on the device and uninstalling or clearing storage may erase it. An update requires matching signing certificates.
 
-- **Home:** daily focus, mood check-in, daily reset checklist, XP/levels, and an affirmation.
-- **Me:** editable self-discovery prompts for values, identity, what you're ready to outgrow, and what you want more of.
-- **Coach:** guided offline reflection prompts for thinking clearly, planning a next step, confidence, and getting unstuck. This is a local reflection tool, not a connected AI service or therapist.
-- **Create Studio:** private journal entries, a text-based vision board, and locally saved blog drafts.
-- **Goals:** add, complete, and delete goals; completion earns XP.
-- **Journey:** a timeline assembled from journal entries, completed goals, saved reflections, and vision-board items.
-- **Local persistence:** personal content is saved on the device with AsyncStorage. No account or paid service is required for these core features.
-
-## Important scope notes
-
-- The vision board currently stores text and intentions; it does not yet support photo uploads, drag-and-drop collage editing, or stickers.
-- Blog Studio saves drafts locally. WordPress login, media uploads, scheduling, and publishing are not connected.
-- Coach guidance is currently offline and template-based. There is no live AI model connection.
-- Data is stored locally on the device. Uninstalling the app or clearing app storage may erase it; cloud sync and encrypted backup are not implemented.
-- This repository is source code, not proof that a new APK has successfully built. A build must complete successfully before an APK can be called ready.
-
-## Run the app
-
-1. Install Node.js 20 or newer.
-2. Clone this repository and enter its folder.
-3. Run `npm install`.
-4. Run `npx expo start`.
-5. Open it with Expo Go or a configured Android development environment.
-
-## Android APK
-
-The project uses Expo SDK 54. To produce a release APK locally, generate the native Android project with `npx expo prebuild --platform android`, then run `cd android && ./gradlew assembleRelease` on a machine with the Android build requirements installed. The output is normally `android/app/build/outputs/apk/release/app-release.apk`.
-
-## Before calling it finished
-
-A production-ready release still needs a successful clean build, device testing on the intended Samsung Galaxy Fold, accessibility and small-screen checks, validation of persistence/error handling, a privacy/data-export plan, and implementation or explicit removal of unfinished integrations (AI Coach, photo-based vision boards, and WordPress publishing).
-
-
-## PinkPrint AI
-
-The Coach tab now includes a real AI chat interface. It requires a deployed authenticated backend; it is intentionally not connected until you configure it. See [AI_SETUP.md](AI_SETUP.md) for Cloudflare Worker deployment, secure secrets, and app connection steps. Never put an OpenAI API key in the mobile app.
+## AI and privacy
+See [AI_SETUP.md](AI_SETUP.md). The private Worker is already deployed; its API key is never placed in the mobile app.
+Automatic daily AI generation uses API credits; turn it off in Settings if desired. No private notes are included in the daily generation.
+Chat requests go to the configured backend and provider. The access token uses Android SecureStore.
+The profile, preferences and personal content are local; there is no cloud backup or real multi-user account system yet.
+Real accounts and optional social sharing are a separate security-sensitive milestone. See [ACCOUNT_ROADMAP.md](ACCOUNT_ROADMAP.md).

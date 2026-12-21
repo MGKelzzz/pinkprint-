@@ -1,6 +1,6 @@
 {
   "name": "pinkprint",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "scripts": {
     "start": "expo start",
@@ -15,7 +15,8 @@
     "expo-image-picker": "~17.0.10",
     "expo-secure-store": "~15.0.7",
     "react-native-svg": "15.12.1",
-    "react-native-safe-area-context": "~5.6.0"
+    "react-native-safe-area-context": "~5.6.0",
+    "expo-file-system": "~19.0.24"
   },
   "devDependencies": {}
 }

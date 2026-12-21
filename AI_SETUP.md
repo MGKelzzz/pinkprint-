@@ -1,37 +1,30 @@
-# PinkPrint AI setup (private backend)
+# PinkPrint AI setup
 
-The Android app now has a real AI chat interface. To protect your API key, it calls a small authenticated backend; the key is never placed in the APK. Until you deploy and configure this backend, the app correctly shows **AI connection not set up yet** rather than pretending to be connected.
+The private Cloudflare Worker is deployed at https://pinkprint-api.dejun17.workers.dev.
+The repository's server/worker.js handles POST /chat. Its OpenAI API key and PinkPrint
+access token remain server secrets; do not put the OpenAI key into the app or GitHub.
 
-## Deploy with Cloudflare Workers
+## Connect the Android app (v0.3.1)
 
-1. Create a Cloudflare account and install Wrangler on a computer.
-2. From the repository root, create a Worker project (or use the Cloudflare dashboard) and deploy `server/worker.js` as the Worker entry file.
-3. Set Worker secrets (never commit them):
-   - `OPENAI_API_KEY`: your OpenAI API key
-   - `PINKPRINT_ACCESS_TOKEN`: a long, random access token you generate for this private app
-4. Optional Worker variable: `OPENAI_MODEL` (defaults to `gpt-4.1-mini`).
-5. Deploy and copy the HTTPS Worker URL.
+1. Tap the labeled **Settings** gear in the main header, or **Settings** in Coach.
+2. Under **AI Connection**, keep the prefilled deployed backend URL.
+3. Enter the same private PINKPRINT_ACCESS_TOKEN used on the Worker.
+4. Choose **Save & test connection**. The verified Worker rejects an empty message
+   array before contacting OpenAI; this tests token authentication without using
+   the AI provider. A custom backend receives only a GET connectivity test.
+5. Open Coach and send a test message to check provider key validity and billing.
 
-Example Wrangler commands from a Worker project:
-```sh
-npx wrangler secret put OPENAI_API_KEY
-npx wrangler secret put PINKPRINT_ACCESS_TOKEN
-npx wrangler deploy
-```
+The access token is stored with Android SecureStore. The app migrates an existing
+saved connection when settings are saved. Do not share the token or API key.
 
-Configure the app
------------------
+## Daily AI reset
+The app generates a plan once per local calendar day on opening Home with a
+configured connection, using the date and a theme, not private app notes. This
+can consume API credits; disable the automatic AI reset in Settings if desired.
+Offline guidance rotates daily; saved user entries are not automatically replaced.
+The Hustle workspace lets users draft a planning request and review it before
+sending any personal details to Coach.
 
-In PinkPrint, open **Coach → gear** and paste:
-- Your deployed HTTPS Worker URL
-- The same `PINKPRINT_ACCESS_TOKEN`
-
-The app stores the endpoint locally and stores the access token using Android SecureStore. The Worker checks the token before forwarding messages to OpenAI. The backend does not save chat messages; requests are forwarded to the AI provider. Chat history is saved on the phone.
-
-## Important privacy and cost notes
-
-- Do not paste your OpenAI API key into PinkPrint or commit it to GitHub.
-- The access token is a private-app gate, not a full user-account system. Keep it private and rotate it if exposed.
-- The Worker URL is public; consider Cloudflare rate limiting / usage limits to prevent unexpected costs.
-- Messages you send are transmitted to your Worker and OpenAI to generate a reply. Do not send information you do not want processed by those services.
-- AI can be wrong. PinkPrint AI is a thinking and creativity companion, not a therapist or professional adviser.
+Messages sent to AI are transmitted to your configured backend and its provider.
+The Worker does not save messages; chat history is kept on the device. This is a
+private-app gate, not a full account or multi-user authentication system.

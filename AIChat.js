@@ -1,71 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator, Alert, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as SecureStore from 'expo-secure-store';
+import { View, Pressable, ScrollView, ActivityIndicator, Alert, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import {ThemeText as Text,ThemeInput as TextInput} from './Appearance';
 
-const P = '#ff1493', CY = '#00f5ff', BK = '#07070a', CD = '#15151c', TX = '#fff7fb', M = '#a8a8b3';
-const HISTORY_KEY = 'pinkprint_ai_history_v1';
-const URL_KEY = 'pinkprint_ai_endpoint_v1';
-const TOKEN_KEY = 'pinkprint_ai_access_token_v1';
+const P = '#ff1493', CY = '#00f5ff', PU = '#a855f7', BK = '#07070a', CD = '#15151c', TX = '#fff7fb', M = '#a8a8b3';
 
-export default function AIChat() {
-  const [messages, setMessages] = useState([]);
-  const [endpoint, setEndpoint] = useState('');
-  const [token, setToken] = useState('');
+export default function AIChat({ai,history,onSettings,showSuggestions=true,prompt,onPromptUsed}) {
+  const {messages,setMessages,ready,busy,setBusy}=history;
+  const {endpoint,token,configured}=ai;
   const [draft, setDraft] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const scrollRef = useRef(null);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const [history, url, access] = await Promise.all([
-          AsyncStorage.getItem(HISTORY_KEY),
-          AsyncStorage.getItem(URL_KEY),
-          SecureStore.getItemAsync(TOKEN_KEY),
-        ]);
-        if (history) setMessages(JSON.parse(history));
-        setEndpoint(url || process.env.EXPO_PUBLIC_PINKPRINT_AI_URL || '');
-        setToken(access || '');
-      } catch (e) {
-        console.warn('PinkPrint AI settings could not load', e);
-      } finally {
-        setReady(true);
-      }
-    })();
-  }, []);
-
-  useEffect(() => {
-    if (ready) AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(messages)).catch(() => {});
-  }, [messages, ready]);
-
-  const saveConnection = async () => {
-    const url = endpoint.trim().replace(/\/$/, '');
-    if (url && !/^https:\/\//i.test(url)) {
-      Alert.alert('Use a secure URL', 'Your AI endpoint must begin with https://');
-      return;
-    }
-    try {
-      await Promise.all([
-        AsyncStorage.setItem(URL_KEY, url),
-        SecureStore.setItemAsync(TOKEN_KEY, token.trim()),
-      ]);
-      setEndpoint(url);
-      setSettingsOpen(false);
-      Alert.alert(url && token.trim() ? 'Connection settings saved' : 'Settings saved', url && token.trim() ? 'PinkPrint will use this secure AI endpoint when you send a message.' : 'Add both your deployed endpoint and access token to turn on AI chat.');
-    } catch {
-      Alert.alert('Could not save', 'Please try again.');
-    }
-  };
+  useEffect(()=>{
+    if(prompt?.text){setDraft(prompt.text.slice(0,3000));onPromptUsed?.();}
+  },[prompt]);
 
   const send = async () => {
     const text = draft.trim();
-    if (!text || busy) return;
+    if (!text || busy || !ready) return;
     const url = endpoint.trim().replace(/\/$/, '');
-    if (!url || !token.trim()) {
-      setSettingsOpen(true);
+    if (!configured) {
+      onSettings();
       Alert.alert('Connect PinkPrint AI', 'Add your secure AI endpoint and access token in AI settings first.');
       return;
     }
@@ -75,11 +29,15 @@ export default function AIChat() {
     setDraft('');
     setBusy(true);
     try {
-      const response = await fetch(url + '/chat', {
+      const controller = new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),45000);
+      let response;
+      try {response = await fetch(url + '/chat', {
+        signal:controller.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token.trim() },
-        body: JSON.stringify({ messages: next.slice(-20).map(m => ({ role: m.role, content: m.content })) }),
-      });
+        body: JSON.stringify({ messages: next.filter(m=>!m.error).slice(-20).map(m => ({ role: m.role, content: m.content })) }),
+      });} finally {clearTimeout(timeout)}
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'The AI service returned an error (' + response.status + ').');
       if (!data.reply || typeof data.reply !== 'string') throw new Error('The AI service returned an empty reply.');
@@ -101,30 +59,22 @@ export default function AIChat() {
       <View style={styles.sparkle}><Text style={styles.sparkleText}>✦</Text></View>
       <View style={{ flex: 1 }}>
         <Text style={styles.title}>PINKPRINT AI</Text>
-        <Text style={styles.status}>{endpoint.trim() && token.trim() ? 'PRIVATE CONNECTION SETTINGS SAVED' : 'AI CONNECTION NOT SET UP YET'}</Text>
+        <Text style={styles.status}>{configured ? 'PRIVATE CONNECTION SETTINGS SAVED' : 'AI CONNECTION NOT SET UP YET'}</Text>
       </View>
-      <Pressable onPress={() => setSettingsOpen(v => !v)} style={styles.smallButton}><Text style={styles.smallButtonText}>⚙</Text></Pressable>
-      <Pressable onPress={clearChat} style={styles.smallButton}><Text style={styles.smallButtonText}>⌫</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Open AI connection settings" onPress={onSettings} style={[styles.smallButton,{width:68}]}><Text style={[styles.smallButtonText,{fontSize:12}]}>⚙ Settings</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Clear saved AI chat" disabled={busy||!ready} onPress={clearChat} style={styles.smallButton}><Text style={styles.smallButtonText}>⌫</Text></Pressable>
     </View>
-    {settingsOpen && <View style={styles.settings}>
-      <Text style={styles.sectionTitle}>CONNECT YOUR AI</Text>
-      <Text style={styles.help}>Paste the HTTPS URL of your deployed PinkPrint AI backend and its access token. The token is stored in Android secure storage; your AI provider key belongs on the backend only.</Text>
-      <TextInput value={endpoint} onChangeText={setEndpoint} placeholder="https://your-worker.example.workers.dev" placeholderTextColor="#777" autoCapitalize="none" keyboardType="url" style={styles.input}/>
-      <TextInput value={token} onChangeText={setToken} placeholder="Backend access token" placeholderTextColor="#777" autoCapitalize="none" secureTextEntry style={styles.input}/>
-      <Pressable onPress={saveConnection} style={styles.primary}><Text style={styles.primaryText}>SAVE CONNECTION</Text></Pressable>
-      <Text style={styles.help}>No AI is simulated while disconnected. Follow the setup guide in the PinkPrint GitHub repository to deploy the backend.</Text>
-    </View>}
-    {!endpoint.trim() || !token.trim() ? <View style={styles.notice}>
+    {!configured ? <View style={styles.notice}>
       <Text style={styles.noticeTitle}>Your AI is waiting to be connected ✨</Text>
-      <Text style={styles.noticeText}>The chat is ready, but it needs a secure AI service. Tap the gear, then follow the backend setup guide. Your private API key must never be placed inside the app.</Text>
+      <Text style={styles.noticeText}>Your backend is deployed. Open AI settings and enter your private PinkPrint access token. Never enter your OpenAI API key.</Text><Pressable accessibilityRole="button" onPress={onSettings} style={styles.primary}><Text style={styles.primaryText}>CONNECT PINKPRINT AI</Text></Pressable>
     </View> : null}
     <ScrollView ref={scrollRef} style={styles.messages} contentContainerStyle={styles.messageContent} onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })} keyboardShouldPersistTaps="handled">
       {messages.length === 0 && <View style={styles.welcome}>
         <Text style={styles.welcomeTitle}>Hey, lovely. 💗</Text>
         <Text style={styles.welcomeText}>This is your space to think out loud, explore who you are, make a plan, or get creative. No pressure to have it all figured out.</Text>
-        <View style={styles.suggestions}>
+        {showSuggestions&&<View style={styles.suggestions}>
           {['Help me sort through my thoughts','Help me make a realistic plan','Ask me a question to get to know myself'].map(item => <Pressable key={item} onPress={() => setDraft(item)} style={styles.suggestion}><Text style={styles.suggestionText}>{item}</Text></Pressable>)}
-        </View>
+        </View>}
       </View>}
       {messages.map(m => <View key={m.id} style={[styles.bubble, m.role === 'user' ? styles.userBubble : styles.aiBubble, m.error && styles.errorBubble]}>
         <Text style={styles.role}>{m.role === 'user' ? 'YOU' : 'PINKPRINT AI'}</Text>
@@ -134,7 +84,7 @@ export default function AIChat() {
     </ScrollView>
     <View style={styles.composer}>
       <TextInput value={draft} onChangeText={setDraft} placeholder="Tell PinkPrint AI what's on your mind…" placeholderTextColor="#777" multiline maxLength={3000} style={styles.composeInput}/>
-      <Pressable disabled={busy || !draft.trim()} onPress={send} style={[styles.send, (busy || !draft.trim()) && styles.sendDisabled]}><Text style={styles.sendText}>➤</Text></Pressable>
+      <Pressable disabled={busy || !ready || !draft.trim()} onPress={send} style={[styles.send, (busy || !draft.trim()) && styles.sendDisabled]}><Text style={styles.sendText}>➤</Text></Pressable>
     </View>
     <Text style={styles.footer}>AI can make mistakes. Use it as a thinking partner, not a substitute for professional care.</Text>
   </View>;

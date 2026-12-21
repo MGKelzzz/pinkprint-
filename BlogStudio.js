@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { View, Pressable, ScrollView, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import {ThemeText as Text,ThemeInput as TextInput} from './Appearance';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 
@@ -46,3 +47,4 @@ export default function BlogStudio(){
  </View>;
 }
 const b=StyleSheet.create({wrap:{gap:10},kicker:{color:CY,fontWeight:'900',fontSize:10,letterSpacing:1.3,marginTop:4},row:{flexDirection:'row',flexWrap:'wrap',gap:7,alignItems:'center'},tool:{borderWidth:1,borderColor:PU,borderRadius:11,paddingHorizontal:10,paddingVertical:10,backgroundColor:'#101018'},active:{backgroundColor:CY,borderColor:CY},toolText:{color:WHITE,fontSize:10,fontWeight:'900'},panel:{backgroundColor:'#15151c',borderRadius:15,borderWidth:1,borderColor:'#39303b',padding:12,gap:8},panelTitle:{color:P,fontWeight:'900',fontSize:12,letterSpacing:1},hint:{color:MUTED,fontSize:11,lineHeight:17},input:{backgroundColor:'#090910',borderColor:'#35353e',borderWidth:1,borderRadius:11,padding:12,color:WHITE,minHeight:45},editor:{minHeight:210},notice:{color:CY,fontSize:12,lineHeight:18,backgroundColor:'#101820',padding:10,borderRadius:10},stats:{color:MUTED,fontSize:11,alignSelf:'center',flex:1},saved:{backgroundColor:'#15151c',borderRadius:13,borderWidth:1,borderColor:'#39303b',padding:12,flexDirection:'row',gap:8,alignItems:'center'},savedTitle:{color:WHITE,fontWeight:'900',fontSize:14},preview:{color:'#ddd',fontSize:12,lineHeight:18,marginTop:5}});
+

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {useWorkspaceStorage} from './WorkspaceStorage';
 
 const STORE='pinkprint_daily_plan_v1';
 const THEMES=[
@@ -43,6 +43,7 @@ function parsePlan(reply, fallback){
 }
 
 export function useDailyPlan({ai,enabled,active}){
+ const {async:AsyncStorage}=useWorkspaceStorage();
   const [date,setDate]=useState(()=>localDate());
   const [record,setRecord]=useState(null);
   const [loaded,setLoaded]=useState(false);

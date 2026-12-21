@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as SecureStore from 'expo-secure-store';
+import {useWorkspaceStorage} from './WorkspaceStorage';
 
 export const DEFAULT_AI_URL = 'https://pinkprint-api.dejun17.workers.dev';
 export const HISTORY_KEY = 'pinkprint_ai_history_v1';
@@ -18,6 +17,7 @@ export function normalizeEndpoint(value) {
 }
 
 export function useAIConnection() {
+ const {async:AsyncStorage,secure:SecureStore}=useWorkspaceStorage();
   const [connection, setConnection] = useState({ endpoint: DEFAULT_AI_URL, token: '' });
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -63,6 +63,7 @@ export function useAIConnection() {
 }
 
 export function useAIHistory(){
+ const {async:AsyncStorage}=useWorkspaceStorage();
  const [messages,setState]=useState([]),[ready,setReady]=useState(false),[busy,setBusy]=useState(false);
  const ref=useRef([]),queue=useRef(Promise.resolve());
  useEffect(()=>{let live=true;AsyncStorage.getItem(HISTORY_KEY).then(raw=>{if(raw&&live){const saved=JSON.parse(raw);if(Array.isArray(saved)){ref.current=saved;setState(saved)}}}).catch(()=>{}).finally(()=>{if(live)setReady(true)});return()=>{live=false}},[]);

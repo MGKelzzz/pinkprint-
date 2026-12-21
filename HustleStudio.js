@@ -1,10 +1,11 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Alert,Pressable,StyleSheet,View} from 'react-native';
 import {ThemeText as Text,ThemeInput as TextInput} from './Appearance';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {useWorkspaceStorage} from './WorkspaceStorage';
 const STORE='pinkprint_hustle_v1';
 const INITIAL=['Career & jobs','Business','Money goals','Creative projects'].map((title,i)=>({id:'default-'+i,title,goal:'',step:'',notes:''}));
 export default function HustleStudio({onAskCoach,onJourney,accent}){
+ const {async:AsyncStorage}=useWorkspaceStorage();
   const [areas,setAreas]=useState(INITIAL),[selected,setSelected]=useState(INITIAL[0].id),[name,setName]=useState(''),[ready,setReady]=useState(false),[status,setStatus]=useState('');
   const ref=useRef(INITIAL),queue=useRef(Promise.resolve());
   useEffect(()=>{let live=true;AsyncStorage.getItem(STORE).then(raw=>{if(raw&&live){const saved=JSON.parse(raw);if(Array.isArray(saved)){ref.current=saved;setAreas(saved);setSelected(saved[0]?.id||'')}}}).catch(()=>{if(live)setStatus('Could not load saved sections.')}).finally(()=>{if(live)setReady(true)});return()=>{live=false}},[]);

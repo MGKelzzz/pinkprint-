@@ -2,12 +2,12 @@
   "expo": {
     "name": "PINKPRINT",
     "slug": "pinkprint",
-    "version": "0.3.1",
+    "version": "0.3.2",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "android": {
       "package": "com.mgkelzzz.pinkprint",
-      "versionCode": 5
+      "versionCode": 6
     },
     "androidNavigationBar": {
       "backgroundColor": "#0b0b10",

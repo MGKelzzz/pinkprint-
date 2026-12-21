@@ -3,7 +3,7 @@ import { View, Text as NativeText, Pressable, ScrollView, StyleSheet, Alert, Ima
 import {ThemeText as Text,ThemeInput as TextInput} from './Appearance';
 import {chooseLocalPhoto} from './PhotoStorage';
 import Svg, { Path } from 'react-native-svg';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {useWorkspaceStorage} from './WorkspaceStorage';
 
 const P='#ff1493', CY='#00f5ff', PU='#a855f7', BG='#090910', WHITE='#fff7fb';
 const COLORS=[P,'#ff8ac8','#ffc8e6','#e91e63','#ff3333','#ff7f50','#ffb23f','#ffe600','#7cff6b','#1abc9c',CY,'#2795ff','#5352ed',PU,'#d6b3ff','#ffffff','#bdbdbd','#795548','#111111'];
@@ -19,6 +19,7 @@ const fontStyle=f=>({fontFamily:f.family,fontWeight:f.weight,fontStyle:f.style||
 const STICKERS=['✦','★','♡','☾','☀','✿','⚡','✧','➤','☁','♛','✓','∞','💎','🦋','🌷','💖','💋','🎀','🌸','🪷','🌙','🪩','🫧','🕯️','👑','🪞','🌈','💅','👜','🖤','💗','🧿','✨','🪐','🎧','📚','🎨','☕','🌻','🪴','🦄','🌺','🧸','🦢','🍒','🧁','🍓','💸','🏡','✈️','🎯','🗝️','💌','📝','🪄','🌊','🧘','🪶','🛍️'];
 const uid=()=>String(Date.now())+Math.random().toString(36).slice(2,7);
 export default function VisionStudio({onJourney}){
+ const {async:AsyncStorage,userId}=useWorkspaceStorage();
  const [title,setTitle]=useState('My next chapter');
  const [boardId,setBoardId]=useState('current');
  const [boards,setBoards]=useState([]);
@@ -50,7 +51,7 @@ export default function VisionStudio({onJourney}){
  const persist=async(nextElements=elements,nextDrawings=drawings,nextTitle=title,nextBg=bg,nextBoards=boards,nextId=boardId)=>{const current={id:nextId,title:nextTitle,elements:nextElements,drawings:nextDrawings,bg:nextBg,updatedAt:new Date().toISOString()};const nextBoardList=[current,...nextBoards.filter(b=>b.id!==nextId)].slice(0,30);setBoards(nextBoardList);try{persistQueue.current=persistQueue.current.catch(()=>{}).then(()=>AsyncStorage.setItem('pinkprintVisionStudio',JSON.stringify({boards:nextBoardList,current})));await persistQueue.current}catch{Alert.alert('Save issue','Could not save your board. Check your device storage.')}};
  const addText=()=>{if(!text.trim())return;const item={id:uid(),type:'text',text:text.trim(),x:24,y:32,color,fontSize,...fontStyle(font)};const next=[...elements,item];setElements(next);setSelected(item.id);persist(next)};
  const addSticker=(sticker)=>{const item={id:uid(),type:'sticker',text:sticker,x:35+Math.random()*70,y:35+Math.random()*80,color,fontSize:38};const next=[...elements,item];setElements(next);setSelected(item.id);persist(next)};
- const addPhoto=async()=>{try{const uri=await chooseLocalPhoto('vision');if(!uri)return;const item={id:uid(),type:'image',uri,x:18,y:35,width:130,height:130};const next=[...elementsRef.current,item];setElements(next);setSelected(item.id);persistRef.current(next,drawingsRef.current)}catch{Alert.alert('Could not add photo','Check device storage and try again.')}};
+ const addPhoto=async()=>{try{const uri=await chooseLocalPhoto('vision',{userId});if(!uri)return;const item={id:uid(),type:'image',uri,x:18,y:35,width:130,height:130};const next=[...elementsRef.current,item];setElements(next);setSelected(item.id);persistRef.current(next,drawingsRef.current)}catch{Alert.alert('Could not add photo','Check device storage and try again.')}};
  const updateSelected=(patch)=>{const next=elements.map(e=>e.id===selected?{...e,...patch}:e);setElements(next);persist(next)};
  const moveSelected=(dx,dy)=>{const e=elements.find(x=>x.id===selected);if(e)updateSelected({x:Math.max(0,Math.min(78,(e.x||0)+dx)),y:Math.max(0,Math.min(85,(e.y||0)+dy))})};
  const deleteSelected=()=>{const next=elements.filter(e=>e.id!==selected);setElements(next);setSelected(null);persist(next)};

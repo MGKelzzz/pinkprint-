@@ -1,12 +1,12 @@
 import React from 'react';
 import {View,Image,Pressable,StyleSheet} from 'react-native';
 import {ThemeText as Text} from './Appearance';
-export default function ProfileCard({prefs,accent,onEdit}){
+export default function ProfileCard({prefs,accent,onEdit,cloud=false}){
  const fields=[['About me',prefs.about],['Interests',prefs.interests],['My goals',prefs.profileGoals]].filter(([,value])=>typeof value==='string'&&value.trim());
  return <View style={[s.card,{borderColor:accent}]}>
   <View style={s.top}>
    {prefs.profilePhoto?<Image source={{uri:prefs.profilePhoto}} style={[s.photo,{borderColor:accent}]} resizeMode="cover"/>:<View style={[s.photo,s.empty,{borderColor:accent}]}><Text style={[s.initial,{color:accent}]}>{(prefs.name||prefs.username||'P').charAt(0).toUpperCase()}</Text></View>}
-   <View style={{flex:1}}><Text style={s.name}>{prefs.name.trim()||'My profile'}</Text>{!!prefs.username&&<Text style={s.alias}>@{prefs.username}</Text>}<Text style={s.hint}>Private • saved on this device</Text></View>
+   <View style={{flex:1}}><Text style={s.name}>{prefs.name.trim()||'My profile'}</Text>{!!prefs.username&&<Text style={s.alias}>@{prefs.username}</Text>}<Text style={s.hint}>{cloud?'Private • account profile':'Private • saved on this device'}</Text></View>
   </View>
   {fields.map(([label,value])=><View key={label} style={s.field}><Text style={[s.label,{color:accent}]}>{label}</Text><Text style={s.text}>{value}</Text></View>)}
   <Pressable accessibilityRole="button" onPress={onEdit} style={[s.edit,{borderColor:accent}]}><Text style={s.text}>Edit my profile</Text></Pressable>

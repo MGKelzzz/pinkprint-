@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Image, Pressable, StyleSheet, ScrollView, Alert } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {useWorkspaceStorage,makeWorkspaceStorage,WorkspaceProvider} from './WorkspaceStorage';
+import AccountGate,{useAccount} from './AccountGate';
+import {useCloudProfile} from './CloudProfile';
 import VisionStudio from './VisionStudio';
 import BlogStudio from './BlogStudio';
 import AIChat from './AIChat';
@@ -31,6 +33,15 @@ function Field({value,onChangeText,placeholder,multiline=false,style}){return <T
 function Action({label,onPress,secondary=false}){return <Pressable accessibilityRole="button" onPress={onPress} style={[s.btn,secondary&&s.btnSecondary]}><Text style={[s.btnText,secondary&&s.btnTextSecondary]}>{label}</Text></Pressable>}
 function Empty({children}){return <Text style={s.empty}>{children}</Text>}
 export default function App(){
+ const account=useAccount();
+ const userId=account.session?.user?.id||null;
+ const scope=useMemo(()=>makeWorkspaceStorage(userId),[userId]);
+ if(!account.ready||account.recovering&&userId||!userId&&!account.guest)return <AccountGate account={account}/>;
+ return <WorkspaceProvider key={userId||'guest'} storage={scope}><AppWorkspace account={account}/></WorkspaceProvider>;
+}
+function AppWorkspace({account}){
+ const {async:AsyncStorage,userId}=useWorkspaceStorage();
+ const cloud=useCloudProfile(userId);
  const [tab,setTab]=useState('Home');
  const [settingsOpen,setSettingsOpen]=useState(false);
  const [settingsSection,setSettingsSection]=useState('AI');
@@ -141,7 +152,7 @@ export default function App(){
  if(!loaded)return <SafeAreaProvider><SafeAreaView edges={['top','bottom','left','right']} style={s.safe}><StatusBar style="light"/><View style={s.loading}><Text style={[s.logo,{color:accent,textShadowColor:accent}]}>PINKPRINT</Text><Text style={s.dim}>Opening your blueprint…</Text></View></SafeAreaView></SafeAreaProvider>;
  return <AppearanceContext.Provider value={appearance}><SafeAreaProvider><SafeAreaView edges={['top','bottom','left','right']} style={[s.safe,{backgroundColor:prefs.backgroundColor}]}><StatusBar style="light"/>
   {appearance.photo&&<Image pointerEvents="none" accessible={false} source={{uri:prefs.backgroundPhoto}} resizeMode="cover" style={[StyleSheet.absoluteFillObject,{width:'100%',height:'100%',opacity:prefs.backgroundOpacity}]} />}
-  <View style={[s.head,{borderBottomColor:accent}]}>{prefs.showPrint&&<View pointerEvents="none" style={[s.print,{backgroundColor:accent}]}><Text style={s.spots}>◉　●　◎　◉{'\n'}●　◎　◉　●{'\n'}◎　◉　●　◎</Text></View>}<View style={s.headerRow}><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} adjustsFontSizeToFit style={[s.logo,{color:accent,textShadowColor:accent}]}>PINKPRINT</Text><Text style={s.tag}>YOUR LIFE • YOUR BLUEPRINT</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Open PinkPrint settings" onPress={()=>openSettings('AI')} style={[s.gear,{borderColor:accent}]}><Text style={[s.gearIcon,{color:accent}]}>⚙</Text><Text style={s.gearLabel}>Settings</Text></Pressable></View></View>
+  <View style={[s.head,{borderBottomColor:accent}]}>{prefs.showPrint&&<View pointerEvents="none" style={[s.print,{backgroundColor:accent}]}><Text style={s.spots}>◉　●　◎　◉{'\n'}●　◎　◉　●{'\n'}◎　◉　●　◎</Text></View>}<View style={s.headerRow}><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} adjustsFontSizeToFit style={[s.logo,{color:accent,textShadowColor:accent}]}>PINKPRINT</Text><Text style={s.tag}>YOUR LIFE • YOUR BLUEPRINT</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Open PinkPrint settings" onPress={()=>openSettings('Account')} style={[s.gear,{borderColor:accent}]}><Text style={[s.gearIcon,{color:accent}]}>⚙</Text><Text style={s.gearLabel}>Settings</Text></Pressable></View></View>
   <ScrollView key={tab} contentContainerStyle={[s.body,appearance.compact&&{padding:10,paddingBottom:24}]} keyboardShouldPersistTaps="handled">
    {tab==='Home'&&<><Text style={s.hero}>{prefs.name.trim()?'HEY, '+prefs.name.trim().toUpperCase()+'.':'YOUR NEXT CHAPTER.'}</Text><Text style={s.sub}>Small choices. Real progress. No perfection required.</Text>
     {prefs.showAffirmation&&<Card title={'TODAY’S AFFIRMATION · '+dailyPlan.theme.toUpperCase()}><Text style={s.quote}>“{dailyPlan.quote}”</Text><Text style={s.dim}>{dailyPlan.source==='ai'?'AI-generated daily reset':daily.busy?'Preparing your AI-powered reset…':'Daily inspiration · available offline'}</Text>{!!daily.error&&<Text style={s.dim}>{daily.error}</Text>}{prefs.dailyAI&&ai.configured&&daily.attemptedToday&&dailyPlan.source!=='ai'&&!daily.busy&&<Action label="RETRY AI DAILY RESET" onPress={daily.retry} secondary/>}{!ai.configured&&<Action label="CONNECT AI FOR PERSONALIZED DAILY RESETS" onPress={()=>openSettings('AI')} secondary/>}</Card>}
@@ -155,7 +166,7 @@ export default function App(){
     <View style={s.chips}><Pressable style={s.chip} onPress={()=>setTab('Goals')}><Text style={s.chipText}>OPEN CHALLENGES</Text></Pressable><Pressable style={s.chip} onPress={()=>{setSection('Vision');setTab('Create')}}><Text style={s.chipText}>OPEN VISION BOARD</Text></Pressable><Pressable style={s.chip} onPress={()=>setTab('Journey')}><Text style={s.chipText}>VIEW MY JOURNEY</Text></Pressable></View>
     <View style={s.row}>{prefs.showXP&&<View style={s.stat}><Text style={s.num}>{xp}</Text><Text style={s.dim}>XP • LEVEL {level}</Text></View>}<View style={s.stat}><Text style={[s.num,{color:CY}]}>{completedGoals}</Text><Text style={s.dim}>GOALS DONE</Text></View></View>
    </>}
-   {tab==='Me'&&<><Text style={s.hero}>MY BLUEPRINT</Text><Text style={s.sub}>You're the author. This is a space to discover, not define, you.</Text><ProfileCard prefs={prefs} accent={accent} onEdit={()=>openSettings('Profile')}/>
+   {tab==='Me'&&<><Text style={s.hero}>MY BLUEPRINT</Text><Text style={s.sub}>You're the author. This is a space to discover, not define, you.</Text><ProfileCard cloud={!!userId} prefs={userId?{...prefs,name:cloud.record?.display_name||'',username:cloud.record?.username||'',about:cloud.record?.about||'',interests:cloud.record?.interests||'',profileGoals:cloud.record?.goals||'',profilePhoto:cloud.avatar}:prefs} accent={accent} onEdit={()=>openSettings('Profile')}/>
     {valuePrompts.map((p,i)=>{const k=['matters','myself','outgrow','more'][i];return <Card key={k} title={p.toUpperCase()}><Field value={values[k]} onChangeText={v=>saveValues({...values,[k]:v})} placeholder="Write what feels true for you…" multiline/></Card>})}
     <Action label="SAVE MY BLUEPRINT TO MY JOURNEY" onPress={saveMeToJourney}/>
     <Card title="LETTER TO MY FUTURE SELF" cyan><Text style={s.dim}>Write to the version of you you're becoming.</Text><Field value={futureSelf} onChangeText={setFutureSelf} placeholder="Dear future me…" multiline/><Action label="SAVE LETTER TO MY JOURNEY" onPress={saveFutureSelf}/></Card>
@@ -179,7 +190,7 @@ export default function App(){
     <Card title="A LITTLE REMINDER"><Text style={s.quote}>“You are allowed to be a work in progress and still be proud of yourself.”</Text><Text style={s.dim}>Your journey is not a race or a score. The timeline is here to help you notice your growth.</Text></Card></>}
   </ScrollView>
   <View style={s.nav}>{tabs.map(t=><Pressable accessibilityRole="tab" accessibilityState={{selected:tab===t}} key={t} onPress={()=>setTab(t)} style={[s.navBtn,tab===t&&[s.navOn,{backgroundColor:accent}]]}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.navText,tab===t&&[s.navTextOn,{color:BK}]]}>{t}</Text></Pressable>)}</View>
-  <SettingsScreen initialSection={settingsSection} open={settingsOpen} onClose={()=>setSettingsOpen(false)} prefs={prefs} onPref={onPref} theme={theme} onTheme={setAppTheme} accent={accent} ai={ai} onCoach={openCoach} onBlog={()=>{setSettingsOpen(false);setSection('Blog');setTab('Create')}} onReset={resetPrefs}/>
+  <SettingsScreen initialSection={settingsSection} open={settingsOpen} onClose={()=>setSettingsOpen(false)} prefs={prefs} onPref={onPref} theme={theme} onTheme={setAppTheme} accent={accent} ai={ai} onCoach={openCoach} onBlog={()=>{setSettingsOpen(false);setSection('Blog');setTab('Create')}} onReset={resetPrefs} account={account} cloud={cloud}/>
  </SafeAreaView></SafeAreaProvider></AppearanceContext.Provider>;
 }
 const s=StyleSheet.create({

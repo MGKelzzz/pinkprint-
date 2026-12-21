@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { View, Pressable, ScrollView, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import {ThemeText as Text,ThemeInput as TextInput} from './Appearance';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as SecureStore from 'expo-secure-store';
+import {useWorkspaceStorage} from './WorkspaceStorage';
 
 const P='#ff1493', CY='#00f5ff', PU='#a855f7', WHITE='#fff7fb', MUTED='#a8a8b3';
 const STORE_KEY='pinkprintBlogDrafts', SITE_KEY='pinkprintWpSite', USER_KEY='pinkprintWpUser', PASS_KEY='pinkprintWpAppPassword';
 const base64=(input)=>{const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';let str=unescape(encodeURIComponent(input)),out='',i=0;while(i<str.length){const c1=str.charCodeAt(i++),c2=str.charCodeAt(i++),c3=str.charCodeAt(i++);out+=chars.charAt(c1>>2);out+=chars.charAt(((c1&3)<<4)|(c2>>4));out+=isNaN(c2)?'=':chars.charAt(((c2&15)<<2)|(c3>>6));out+=isNaN(c3)?'=':chars.charAt(c3&63)}return out};
 const uid=()=>String(Date.now())+Math.random().toString(36).slice(2,7);
 export default function BlogStudio(){
+ const {async:AsyncStorage,secure:SecureStore}=useWorkspaceStorage();
  const [site,setSite]=useState('');const [username,setUsername]=useState('');const [appPassword,setAppPassword]=useState('');
  const [connected,setConnected]=useState(false);const [checking,setChecking]=useState(false);const [message,setMessage]=useState('');
  const [title,setTitle]=useState('');const [body,setBody]=useState('');const [categories,setCategories]=useState('');const [tags,setTags]=useState('');const [status,setStatus]=useState('draft');const [localDrafts,setLocalDrafts]=useState([]);const [posts,setPosts]=useState([]);const [busy,setBusy]=useState(false);const [showSettings,setShowSettings]=useState(false);

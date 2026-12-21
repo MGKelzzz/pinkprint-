@@ -4,6 +4,8 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { DEFAULT_AI_URL, normalizeEndpoint, testAIConnection } from './AIConnection';
 import ColorWheel from './ColorWheel';
 import {chooseLocalPhoto} from './PhotoStorage';
+import {useWorkspaceStorage} from './WorkspaceStorage';
+import CloudProfile from './CloudProfile';
 
 const TX='#fff7fb', MUTED='#b1a7b5', DARK='#0b0b10', CARD='#18151e', CY='#00f5ff';
 export const PREFS_KEY='pinkprint_preferences_v1';
@@ -72,10 +74,11 @@ function AISettings({ai,accent,onCoach}) {
 }
 
 function AppearanceSettings({prefs,onPref,theme,onTheme,accent}){
+  const {userId}=useWorkspaceStorage();
   const [target,setTarget]=useState('accent'),[picking,setPicking]=useState(false);
   const activeColor=target==='accent'?(theme==='custom'?prefs.customAccent:accent):target==='text'?prefs.textColor:prefs.backgroundColor;
   const apply=color=>{if(target==='accent'){onPref('customAccent',color);onTheme('custom')}else if(target==='text')onPref('textColor',color);else{onPref('backgroundColor',color);onPref('backgroundMode','color')}};
-  const photo=async()=>{setPicking(true);try{const uri=await chooseLocalPhoto('background');if(uri){onPref('backgroundPhoto',uri);onPref('backgroundMode','photo')}}catch{Alert.alert('Could not save photo','Check available storage and try again.')}finally{setPicking(false)}};
+  const photo=async()=>{setPicking(true);try{const uri=await chooseLocalPhoto('background',{userId});if(uri){onPref('backgroundPhoto',uri);onPref('backgroundMode','photo')}}catch{Alert.alert('Could not save photo','Check available storage and try again.')}finally{setPicking(false)}};
   return <>
    <Group title="LAYOUT" accent={accent}><Text style={s.hint}>Choose how much breathing room your home cards and main content have.</Text><View style={s.chips}>{['comfortable','compact'].map(v=><Pressable accessibilityRole="button" accessibilityState={{selected:prefs.layout===v}} key={v} onPress={()=>onPref('layout',v)} style={[s.chip,{borderColor:accent},prefs.layout===v&&{backgroundColor:accent}]}><Text style={[s.label,prefs.layout===v&&{color:'#090910'}]}>{v==='compact'?'Compact':'Comfortable'}</Text></Pressable>)}</View>
    <Option label="Patterned header" description="Show the signature PinkPrint pattern." value={prefs.showPrint} onChange={v=>onPref('showPrint',v)} accent={accent}/></Group>
@@ -94,8 +97,9 @@ function AppearanceSettings({prefs,onPref,theme,onTheme,accent}){
   </>;
 }
 function PrivateProfileSettings({prefs,onPref,accent}){
+ const {userId}=useWorkspaceStorage();
  const [picking,setPicking]=useState(false);
- const photo=async()=>{setPicking(true);try{const uri=await chooseLocalPhoto('profile',{square:true});if(uri)onPref('profilePhoto',uri)}catch{Alert.alert('Could not save profile photo','Check device storage and try again.')}finally{setPicking(false)}};
+ const photo=async()=>{setPicking(true);try{const uri=await chooseLocalPhoto('profile',{square:true,userId});if(uri)onPref('profilePhoto',uri)}catch{Alert.alert('Could not save profile photo','Check device storage and try again.')}finally{setPicking(false)}};
  const field=(label,key,placeholder,multiline=false,maxLength=400)=><View style={{gap:6}}><Text style={s.label}>{label}</Text><TextInput accessibilityLabel={label} value={prefs[key]} onChangeText={v=>onPref(key,key==='username'?v.replace(/[^a-zA-Z0-9_.]/g,'').slice(0,24):v)} maxLength={maxLength} autoCapitalize={key==='username'?'none':'sentences'} autoCorrect={key!=='username'} multiline={multiline} textAlignVertical={multiline?'top':'center'} placeholder={placeholder} placeholderTextColor={MUTED} style={[s.input,multiline&&{minHeight:95}]}/></View>;
  return <Group title="MY PRIVATE PROFILE" accent={accent}>
   <Text style={s.hint}>This profile is yours on this phone. It is not a shared account or public profile yet.</Text>
@@ -111,8 +115,10 @@ function PrivateProfileSettings({prefs,onPref,accent}){
  </Group>;
 }
 
-export default function SettingsScreen({open,onClose,prefs,onPref,theme,onTheme,accent,ai,onCoach,onBlog,onReset,initialSection='AI'}) {
+export default function SettingsScreen({open,onClose,prefs,onPref,theme,onTheme,accent,ai,onCoach,onBlog,onReset,account,cloud,initialSection='Account'}) {
   const [section,setSection]=useState(initialSection);
+  const [signingOut,setSigningOut]=useState(false);
+  const userId=account.session?.user?.id;
   useEffect(()=>{if(open)setSection(initialSection)},[open,initialSection]);
   if(!open)return null;
   return <Modal visible animationType="slide" onRequestClose={onClose}>
@@ -121,15 +127,19 @@ export default function SettingsScreen({open,onClose,prefs,onPref,theme,onTheme,
         <View style={{flex:1}}><Text style={[s.brand,{color:accent}]}>PINKPRINT</Text><Text style={s.title}>Settings</Text></View>
         <Pressable accessibilityRole="button" accessibilityLabel="Close settings" onPress={onClose} style={[s.close,{borderColor:accent}]}><Text style={s.label}>Done  ×</Text></Pressable>
       </View>
-      <View style={s.sectionNav}>{['AI','Profile','Appearance','Daily','Privacy'].map(t=><Pressable key={t} accessibilityRole="tab" accessibilityState={{selected:section===t}} onPress={()=>setSection(t)} style={[s.sectionTab,section===t&&{borderColor:accent,backgroundColor:'#29202d'}]}><Text style={[s.label,{fontSize:12},section===t&&{color:accent}]}>{t}</Text></Pressable>)}</View>
+      <View style={s.sectionNav}>{['Account','AI','Profile','Appearance','Daily','Privacy'].map(t=><Pressable key={t} accessibilityRole="tab" accessibilityState={{selected:section===t}} onPress={()=>setSection(t)} style={[s.sectionTab,section===t&&{borderColor:accent,backgroundColor:'#29202d'}]}><Text style={[s.label,{fontSize:12},section===t&&{color:accent}]}>{t}</Text></Pressable>)}</View>
       <ScrollView key={section} keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
+        {section==='Account'&&<Group title="MY ACCOUNT" accent={accent}>
+         {userId?<><Text style={s.label}>Signed in as {account.session.user.email}</Text><Text style={s.hint}>Your profile is private and saved in your account. Other personal content stays in your own local device workspace. Signing out keeps it on this device, but hides it until you sign back in.</Text><Button label="Edit private profile" accent={accent} secondary onPress={()=>setSection('Profile')}/><Button label={signingOut?'Signing out…':'Sign out'} accent={accent} disabled={signingOut} onPress={async()=>{setSigningOut(true);try{await account.signOut()}catch{Alert.alert('Could not sign out','Check your connection and try again.')}finally{setSigningOut(false)}}}/></>:<><Text style={s.label}>Device-only space</Text><Text style={s.hint}>Your original entries, boards, settings and photos are kept here. They are not automatically shared or copied into a new account.</Text><Button label="Sign in or create account" onPress={account.openLogin} accent={accent}/></>}
+         <Text style={s.hint}>Private beta. Community profiles, messaging and sharing are not enabled.</Text>
+        </Group>}
         {section==='AI'&&<>{ai.ready?<AISettings ai={ai} accent={accent} onCoach={onCoach}/> :<ActivityIndicator color={accent}/>}
         <Group title="AI & INTEGRATIONS" accent={accent}>
           <Option label="Coach conversation starters" value={prefs.showCoachSuggestions} onChange={v=>onPref('showCoachSuggestions',v)} accent={accent}/>
           <Button label="Manage WordPress in Blog Studio" onPress={onBlog} secondary accent={accent}/>
           <Text style={s.hint}>Opening Blog Studio does not publish anything or change your site.</Text>
         </Group></>}
-        {section==='Profile'&&<><PrivateProfileSettings prefs={prefs} onPref={onPref} accent={accent}/><Group title="MY EXPERIENCE" accent={accent}>
+        {section==='Profile'&&<>{userId?<CloudProfile cloud={cloud} userId={userId} accent={accent}/>:<PrivateProfileSettings prefs={prefs} onPref={onPref} accent={accent}/>}<Group title="MY EXPERIENCE" accent={accent}>
           <Text style={s.label}>Open app to</Text><Text style={s.hint}>Choose your starting screen for the next launch.</Text>
           <View style={s.chips}>{TAB_CHOICES.map(t=><Pressable key={t} accessibilityRole="button" accessibilityState={{selected:prefs.startTab===t}} onPress={()=>onPref('startTab',t)} style={[s.chip,{borderColor:accent},prefs.startTab===t&&{backgroundColor:accent}]}><Text style={[s.label,prefs.startTab===t&&{color:'#090910'}]}>{t}</Text></Pressable>)}</View>
         </Group>
@@ -146,12 +156,12 @@ export default function SettingsScreen({open,onClose,prefs,onPref,theme,onTheme,
         </Group>
         }
         {section==='Privacy'&&<>        <Group title="PRIVACY & DATA" accent={accent}>
-          <Text style={s.hint}>Your journal, routines, goals and chat history are stored on this device. AI chat sends messages to your configured Worker and its AI provider. Your API key belongs on the server only. Profile photos and app backgrounds are also stored locally; nothing is shared publicly.</Text>
+          <Text style={s.hint}>Your journal, routines, goals and chat history are stored on this device. AI chat sends messages to your configured Worker and its AI provider. Your API key belongs on the server only. Signed-in profile details and profile photos are saved privately to your account only when you press Save. App backgrounds and other personal content are stored locally in separate account workspaces; nothing is shared publicly. Device-only content remains accessible when choosing the device-only workspace on an unlocked phone.</Text>
           <Button label="Manage saved AI chat in Coach" onPress={onCoach} secondary accent={accent}/>
           <Button label="Reset app preferences" onPress={onReset} secondary accent={accent}/>
           <Text style={s.hint}>Resetting preferences does not delete your journal, vision boards, goals, chat, blog drafts or connection credentials.</Text>
         </Group>
-        <Group title="ABOUT" accent={accent}><Text style={s.label}>PINKPRINT · v0.3.1</Text><Text style={s.hint}>Your personal blueprint. AI can make mistakes; use it as a thinking partner.</Text></Group></>}
+        <Group title="ABOUT" accent={accent}><Text style={s.label}>PINKPRINT · v0.3.2</Text><Text style={s.hint}>Your personal blueprint. AI can make mistakes; use it as a thinking partner.</Text></Group></>}
       </ScrollView>
     </SafeAreaView></SafeAreaProvider>
   </Modal>;

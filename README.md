@@ -26,3 +26,6 @@ Automatic daily AI generation uses API credits; turn it off in Settings if desir
 Chat requests go to the configured backend and provider. The access token uses Android SecureStore.
 The profile, preferences and personal content are local; there is no cloud backup or real multi-user account system yet.
 Real accounts and optional social sharing are a separate security-sensitive milestone. See [ACCOUNT_ROADMAP.md](ACCOUNT_ROADMAP.md).
+
+## Private account beta
+See [AUTH_SETUP.md](AUTH_SETUP.md) for email verification and recovery setup, private profile testing, and current privacy boundaries.
